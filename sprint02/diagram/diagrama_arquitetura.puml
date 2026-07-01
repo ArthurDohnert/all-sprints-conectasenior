@@ -1,0 +1,89 @@
+@startuml diagrama_arquitetura
+
+' ============================================================
+' Diagrama de Arquitetura (Deployment / Componentes)
+' Plataforma Digital para Adultos 65+
+' INF01127 - Engenharia de Software - UFRGS
+' ============================================================
+
+skinparam defaultFontSize 24
+skinparam defaultFontName Arial
+skinparam dpi 200
+
+skinparam node {
+    BackgroundColor #EAF4FB
+    BorderColor #2980B9
+    FontSize 24
+    FontStyle bold
+}
+
+skinparam component {
+    BackgroundColor #FDFEFE
+    BorderColor #2980B9
+    FontSize 23
+}
+
+skinparam database {
+    BackgroundColor #FEF9E7
+    BorderColor #D4A017
+    FontSize 23
+}
+
+skinparam cloud {
+    BackgroundColor #E8DAEF
+    BorderColor #8E44AD
+    FontSize 24
+    FontStyle bold
+}
+
+skinparam ArrowColor #2C3E50
+skinparam ArrowThickness 1.5
+skinparam ArrowFontSize 21
+
+' ─── Dispositivo do Usuário ────────────────────────────────
+node "Navegador Web\n(Chrome / Firefox / Edge)" as device {
+    component "Interface Streamlit\n(Sênior / Tutor)" as app
+}
+
+' ─── Rede ──────────────────────────────────────────────────
+cloud "Internet\n(HTTPS)" as internet
+
+' ─── Servidor de Aplicação ─────────────────────────────────
+node "Servidor Streamlit\n(Python)" as appserver {
+    component "Páginas Streamlit\n(Sênior / Tutor / Login)" as pages
+    component "Serviços de Domínio\n(Python)" as domainservices
+    component "Controle de Sessão\n(Autenticação)" as session
+}
+
+' ─── Servidor de Banco de Dados ────────────────────────────
+node "Servidor de Banco de Dados" as dbserver {
+    database "PostgreSQL\n(ORM: SQLAlchemy)" as postgres
+}
+
+' ─── Serviços de Nuvem ─────────────────────────────────────
+cloud "Serviços de Nuvem" as cloud_svc {
+    component "SMTP Gateway\n(Notificações por E-mail)" as smtp
+    component "Plataforma de Vídeo\n(Streaming de Conteúdo)" as stream
+}
+
+' ─── Relacionamentos ───────────────────────────────────────
+app --> internet : HTTPS
+internet --> pages : requisição web
+pages --> session : valida sessão
+pages --> domainservices : chamadas de serviço
+domainservices --> postgres : queries SQL
+domainservices --> smtp : envio de e-mail
+app --> stream : streaming de vídeo (HTTPS)
+
+note bottom of pages
+  Autenticação via sessão Streamlit
+  (st.session_state – exceto
+  página de login)
+end note
+
+note bottom of postgres
+  Dados criptografados em
+  repouso (LGPD – RNF04)
+end note
+
+@enduml

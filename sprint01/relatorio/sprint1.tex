@@ -1,0 +1,811 @@
+\documentclass[a4paper, 12pt, english]{article}
+
+\usepackage{lipsum}
+\usepackage[portuges]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{siunitx}
+\usepackage{subfig}
+\usepackage[colorinlistoftodos]{todonotes}
+\usepackage{longtable}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{indentfirst}
+\usepackage{verbatim}
+\usepackage{textcomp}
+\usepackage{gensymb}
+\usepackage{float}
+\usepackage{relsize}
+
+\usepackage{xcolor}
+\usepackage{xparse}
+\usepackage{listings}
+\usepackage{tcolorbox}
+
+\usepackage{booktabs}
+\usepackage{colortbl}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{pdflscape}
+\usepackage[obeyspaces]{url}
+\usepackage{etoolbox}
+\usepackage[colorlinks,linkcolor=black,citecolor=black,urlcolor=blue,bookmarks=false,hypertexnames=true]{hyperref}
+\usepackage[alf,abnt-etal-list=3,abnt-etal-cite=3]{abntex2cite}
+
+\usepackage{geometry}
+\geometry{
+	paper=a4paper,
+	inner=2.5cm,
+	outer=2.5cm,
+	bindingoffset=.5cm,
+	top=2cm,
+	bottom=2cm,
+}
+
+% Coluna de parágrafo com alinhamento vertical centralizado
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\begin{document}
+
+%************************************TITLE PAGE**************************************%
+\begin{titlepage}
+\begin{center}
+
+% Se o arquivo images/logo_ufrgs.png não existir, comente a linha abaixo
+\includegraphics[scale=0.18]{images/logo_ufrgs.png}\\[1cm]
+\vspace{20pt}
+\textbf{}\\[1.5cm]
+
+{\Huge \textbf{Plataforma Digital para Adultos 65+}}\\[1.5cm]
+Engenharia de Software -- INF01127 \\[2mm]
+{\Large Sprint 1 -- Concepção}\\[20mm]
+
+\textbf{Thomas Henrique Schmitz -- 00588622}\\
+\textbf{Eduardo Drumm Menezes -- 00588224}\\
+\textbf{Arthur Dohnert -- 00587540}\\[5mm]
+\textbf{Docente: Leticia Machado}\\[1cm]
+Universidade Federal do Rio Grande do Sul\\
+Turma B \\
+Instituto de Informática\\[1cm]
+
+\vfill
+\textbf{Porto Alegre \\ 2026}\\
+\end{center}
+\end{titlepage}
+
+%************************************TABLE OF CONTENTS**************************************%
+\newpage
+\tableofcontents
+\newpage
+
+%===============================================================================
+\section{Desk Research}
+
+\subsection{Contexto e Motivação}
+
+O envelhecimento populacional é um fenômeno global e acelerado. No Brasil, segundo dados do Instituto Brasileiro de Geografia e Estatística (IBGE), em 2022 aproximadamente 15,6\% da população tinha 65 anos ou mais, e projeções indicam que essa proporção deve atingir 25\% até 2060 --- o que colocará o país entre os cinco mais envelhecidos do mundo \cite{ibge2022}. Esse cenário cria pressão crescente sobre serviços de saúde, previdência social e qualidade de vida dessa população.
+
+Paralelamente, a inclusão digital dos idosos avança de forma desigual. Dados da PNAD Contínua 2021 revelam que apenas 57\% das pessoas com 60 anos ou mais utilizam internet no Brasil, percentual que cai para cerca de 40\% na faixa dos 65+ \cite{pnad2021}. As principais barreiras relatadas incluem desconhecimento ou falta de habilidade (48,4\%), falta de interesse (27,9\%) e custo de acesso (13,3\%).
+
+Organizações comunitárias, ONGs e centros de convivência desempenham papel fundamental na promoção de atividades físicas, cognitivas e sociais para esse público. No entanto, enfrentam dificuldades para manter a participação contínua quando as interações dependem exclusivamente de encontros presenciais --- situação que se tornou crítica durante a pandemia de COVID-19 e permanece como desafio estrutural.
+
+Nesse contexto, uma plataforma digital projetada especificamente para o público 65+ oferece a oportunidade de:
+
+\begin{itemize}
+    \item Estender as atividades presenciais para o ambiente \textit{online}, ampliando alcance e frequência de participação;
+    \item Facilitar a comunicação entre membros e tutores mesmo fora dos encontros presenciais;
+    \item Reduzir o isolamento social, um dos principais fatores de risco para a saúde mental e física dos idosos;
+    \item Apoiar mediadores comunitários (tutores) na gestão e organização das atividades.
+\end{itemize}
+
+\subsection{Desafios de Design para o Público 65+}
+
+A literatura em Interação Humano-Computador (IHC) e gerontologia digital identifica um conjunto de desafios recorrentes ao projetar tecnologias para idosos \cite{fisk2009}:
+
+\textbf{Barreiras visuais:} Declínio da acuidade visual, dificuldade em distinguir cores similares e sensibilidade reduzida ao contraste exigem fontes maiores (mínimo 16pt), alto contraste entre texto e fundo e uso criterioso de cor como elemento semântico.
+
+\textbf{Barreiras motoras:} Redução da destreza fina e tremores dificultam o uso de elementos de interface pequenos. Recomenda-se área mínima de toque de 44$\times$44 pixels e maior espaçamento entre elementos interativos.
+
+\textbf{Barreiras cognitivas:} Processamento de informação mais lento e maior dificuldade de aprendizado de novas interfaces requerem navegação consistente, terminologia simples e \textit{feedback} claro após cada ação do usuário.
+
+\textbf{Barreiras de autoeficácia:} O receio de ``errar'' ou de não conseguir usar a tecnologia é uma barreira psicológica significativa. Onboarding guiado, mensagens de erro compreensíveis e acesso fácil a tutoriais são fundamentais para reduzir esse obstáculo.
+
+Guias como o WCAG 2.1 (\textit{Web Content Accessibility Guidelines}) e a norma ISO 9241-171 (\textit{Accessibility for Software}) fornecem critérios técnicos objetivos para endereçar essas barreiras, e serão adotados como referência no desenvolvimento da plataforma.
+
+%===============================================================================
+\section{Benchmarking de Soluções Similares}
+
+Esta seção apresenta uma análise comparativa de soluções digitais similares disponíveis no mercado que atendem parcialmente o público 65+ ou que possuem funcionalidades relevantes para a plataforma proposta.
+
+\vspace{0.5cm}
+
+\vspace{0.5cm}
+
+\small
+\begin{longtable}{@{}P{2.4cm}P{3.2cm}P{2.8cm}P{3.2cm}P{1.8cm}@{}}
+\caption{Benchmarking de soluções digitais para o público sênior}
+\label{tab:benchmarking} \\
+
+\toprule
+\textbf{Solução} & \textbf{Funcionalidades Principais} & \textbf{Pontos Fortes} & \textbf{Limitações} & \textbf{Plataforma} \\
+\midrule
+\endfirsthead
+
+\toprule
+\textbf{Solução} & \textbf{Funcionalidades Principais} & \textbf{Pontos Fortes} & \textbf{Limitações} & \textbf{Plataforma} \\
+\midrule
+\endhead
+
+\midrule
+\multicolumn{5}{r}{Continua na próxima página} \\
+\endfoot
+
+\bottomrule
+\endlastfoot
+
+\textbf{Rendever} \newline \small{(60+)}
+    & Experiências em realidade virtual, eventos sociais online, grupos temáticos
+    & Imersivo; alto engajamento; voltado ao lazer
+    & Hardware VR caro; sem gestão de atividades comunitárias; sem PT-BR
+    & Tablet \\
+\addlinespace
+
+\textbf{AARP Now} \newline \small{(50+, EUA)}
+    & Notícias, benefícios para membros, eventos, jogos cognitivos
+    & Marca consolidada; grande base de usuários
+    & Centrado nos EUA; sem suporte a PT-BR; sem módulo de comunidade local
+    & Mobile / Web \\
+\addlinespace
+
+\textbf{Stitch} \newline \small{(50+, global)}
+    & Conexões sociais, grupos de interesse, eventos presenciais e virtuais
+    & Foco em pares etários; comunidade ativa
+    & Principalmente em inglês; concentrado nos EUA/Austrália
+    & Mobile \\
+\addlinespace
+
+\textbf{Senior Planet} \newline \small{(65+, EUA)}
+    & Educação tecnológica, oficinas online, fóruns de discussão
+    & Design orientado ao sênior; linguagem acessível
+    & Sem módulo de gestão de tutores; sem adaptação ao Brasil
+    & Web \\
+\addlinespace
+
+\textbf{GrandPad} \newline \small{(65+)}
+    & Tablet simplificado, videochamadas, fotos familiares, apps básicos
+    & UX extremamente simples; hardware dedicado
+    & Hardware caro; assinatura mensal; não expansível
+    & Tablet \\
+\addlinespace
+
+\textbf{Eldera} \newline \small{(todas as idades)}
+    & Mentoria intergeracional, videochamadas, suporte emocional
+    & Conexão social; propósito claro
+    & Não focado em atividades coletivas; sem gestão de tutores comunitários
+    & Mobile \\
+\addlinespace
+
+\textbf{Zoom} \newline \small{(todas as idades)}
+    & Videoconferência, salas virtuais, gravação de sessões
+    & Amplamente conhecido; funcional para atividades online
+    & Interface complexa; sem gestão de comunidade; sem foco no idoso
+    & Mobile / Web \\
+\addlinespace
+
+\textbf{WhatsApp} \newline \small{(todas as idades)}
+    & Mensagens de texto/vídeo/áudio, grupos, chamadas
+    & Familiar para muitos idosos; sem custo
+    & Não projetado para idosos; sem gestão de atividades; sobrecarga de informação
+    & Mobile \\
+
+\end{longtable}
+\normalsize
+
+\subsection{Lacuna Identificada}
+
+A análise das soluções existentes revela que nenhuma delas combina, em um único produto, os seguintes atributos essenciais para o cenário proposto:
+
+\begin{enumerate}
+    \item \textbf{Gestão de atividades comunitárias} por tutores (criação, agendamento, controle de presença);
+    \item \textbf{Interface projetada especificamente} para o público 65+, com foco em usabilidade e acessibilidade;
+    \item \textbf{Suporte completo em português brasileiro};
+    \item \textbf{Integração de comunicação e atividades} em uma única plataforma acessível e de baixo custo.
+\end{enumerate}
+
+Essa lacuna valida a oportunidade e a relevância do desenvolvimento da plataforma proposta neste trabalho.
+
+\newpage
+%===============================================================================
+\section{Requisitos Funcionais}
+
+Os requisitos funcionais foram especificados no formato de \textit{User Stories} (US), seguindo o padrão \textit{Como \textnormal{<ator>}, quero \textnormal{<objetivo>}, para \textnormal{<benefício>}}. Os requisitos a seguir integram e refinam os resultados do Experimento de Pesquisa das aulas anteriores (identificados pela coluna ``Origem'') com novos requisitos derivados da análise do cenário e do benchmarking.
+
+\vspace{0.5cm}
+
+\small
+\begin{longtable}{@{}P{1cm}P{9.5cm}P{3cm}@{}}
+\caption{Requisitos funcionais do sistema}
+\label{tab:rf}\\
+
+\toprule
+\textbf{ID} & \textbf{User Story} & \textbf{Origem} \\
+\midrule
+\endfirsthead
+
+\toprule
+\textbf{ID} & \textbf{User Story} & \textbf{Origem} \\
+\midrule
+\endhead
+
+\bottomrule
+\endfoot
+
+RF01 & Como \textbf{sênior}, quero uma interface simples e intuitiva, para usar a plataforma sem dificuldades. & Experimento (P1) \\
+\addlinespace
+RF02 & Como \textbf{tutor}, quero criar e agendar atividades para os membros, para promover a participação ativa na comunidade. & Experimento (P2) \\
+\addlinespace
+RF03 & Como \textbf{sênior}, quero participar de atividades \textit{online} interativas, para manter minha saúde mental e física. & Experimento (P3) \\
+\addlinespace
+RF04 & Como \textbf{sênior}, quero receber lembretes sobre atividades programadas, para não perder eventos importantes. & Experimento (P4) \\
+\addlinespace
+RF05 & Como \textbf{tutor}, quero comunicar atualizações e mudanças nas atividades aos membros, para manter todos informados. & Experimento (P5) \\
+\addlinespace
+RF06 & Como \textbf{sênior}, quero interagir com outros membros por meio de mensagens de texto e vídeo, para fortalecer meus vínculos sociais. & Experimento \\
+\addlinespace
+RF07 & Como \textbf{tutor}, quero gerenciar a lista de participantes nas atividades, para garantir organização e controle de presença. & Experimento \\
+\addlinespace
+RF08 & Como \textbf{sênior}, quero ter acesso a vídeos tutoriais e ajuda em caso de dúvidas, para me sentir mais confiante no uso da tecnologia. & Experimento \\
+\addlinespace
+RF09 & Como \textbf{sênior}, quero enviar mensagens para outros membros da comunidade, para manter contato social. & Enunciado (US1) \\
+\addlinespace
+RF10 & Como \textbf{tutor}, quero cadastrar os membros da comunidade, para permitir o acesso à plataforma. & Enunciado (US2) \\
+\addlinespace
+RF11 & Como \textbf{sênior}, quero visualizar o calendário de atividades, para planejar minha participação com antecedência. & Derivado \\
+\addlinespace
+RF12 & Como \textbf{sênior}, quero fazer \textit{login} com poucos passos, para acessar a plataforma com facilidade. & Derivado \\
+\addlinespace
+RF13 & Como \textbf{sênior}, quero acessar jogos cognitivos na plataforma, para estimular minha mente de forma lúdica. & Artefato Legado -- Jogos \\
+\addlinespace
+RF14 & Como \textbf{sênior}, quero assistir aulas gravadas de atividades físicas, para praticar exercícios no meu próprio ritmo. & Artefato Legado -- At. Físicas \\
+
+\end{longtable}
+\normalsize
+
+\subsection{Priorização dos Requisitos Funcionais}
+
+Com base no impacto esperado sobre a adesão dos usuários e na viabilidade para o MVP, os cinco requisitos de maior prioridade são:
+
+\begin{enumerate}
+    \item \textbf{RF01 -- Interface simples e intuitiva:} A usabilidade é a principal barreira para o público idoso no uso de tecnologias. Uma interface intuitiva impacta diretamente na adesão e no uso contínuo da plataforma.
+    \item \textbf{RF02 -- Criar e agendar atividades (tutor):} Sem essa funcionalidade, a plataforma não cumpre seu papel central de promover interação e participação. É o coração operacional do sistema.
+    \item \textbf{RF03 -- Participar de atividades \textit{online}:} A participação em atividades é a proposta de valor fundamental da plataforma para os sêniores.
+    \item \textbf{RF04 -- Receber lembretes:} Idosos podem ter dificuldade em lembrar compromissos; lembretes aumentam o engajamento e a frequência de participação.
+    \item \textbf{RF12 -- Login simplificado:} O acesso à plataforma é o ponto de entrada de toda a experiência; autenticação complexa pode ser uma barreira imediata de abandono.
+\end{enumerate}
+
+\newpage
+
+%===============================================================================
+\section{Requisitos Não Funcionais}
+
+Os requisitos não funcionais definem os atributos de qualidade do sistema, determinando restrições e características de operação que transcendem as funcionalidades específicas. Foram classificados segundo as dimensões de acessibilidade, usabilidade, desempenho, segurança, compatibilidade e disponibilidade, levando em conta o perfil do público 65+ e as diretrizes do WCAG 2.1 \cite{wcag21}.
+
+\vspace{0.5cm}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Requisitos não funcionais do sistema}
+\label{tab:rnf}
+\begin{longtable}{@{}P{1.2cm}P{2.5cm}P{9.8cm}@{}}
+\textbf{ID} & \textbf{Categoria} & \textbf{Descrição} \\
+\midrule
+RNF01 & Acessibilidade & A interface deve estar em conformidade com o nível AA do WCAG 2.1: fonte mínima de 16pt, contraste texto/fundo $\geq$ 4,5:1, área de toque $\geq$ 44$\times$44 px e espaçamento generoso entre elementos interativos. \\
+\addlinespace
+RNF02 & Usabilidade & Os fluxos principais (login, acesso ao calendário, participação em atividade) devem ser concluídos em no máximo 3 passos. A navegação deve ser consistente em todas as telas e utilizar terminologia simples, sem jargões técnicos. \\
+\addlinespace
+RNF03 & Desempenho & O carregamento de qualquer tela deve ocorrer em até 3 segundos em conexões 4G. O streaming de vídeo de atividades ao vivo deve iniciar em até 5 segundos e manter qualidade estável sem interrupções superiores a 2 segundos. \\
+\addlinespace
+RNF04 & Segurança & Dados pessoais dos usuários devem ser armazenados de forma criptografada e tratados em conformidade com a Lei Geral de Proteção de Dados (LGPD). A autenticação deve usar protocolo seguro (HTTPS/TLS 1.2+) e suportar recuperação de senha por e-mail ou SMS. \\
+\addlinespace
+RNF05 & Compatibilidade & O aplicativo deve funcionar em dispositivos Android 8.0 (API 26) ou superior e iOS 14 ou superior. A interface deve ser responsiva, adaptando-se a telas de 5'' a 12'' (smartphones e tablets). \\
+\addlinespace
+RNF06 & Disponibilidade & O sistema deve manter disponibilidade mínima de 99,5\% mensais. Em caso de falha, a recuperação automática deve ocorrer em até 30 segundos, com mensagem clara ao usuário durante eventuais indisponibilidades. \\
+\bottomrule
+\end{longtable}
+\end{table}
+
+%===============================================================================
+\section{Diagrama de Casos de Uso}
+
+Os diagramas de casos de uso apresentam os atores e as funcionalidades do sistema, organizados por ator. Foram identificados três atores e 12 casos de uso (UC01--UC12):
+
+\begin{itemize}
+    \item \textbf{Sênior:} usuário principal da plataforma; participa de atividades, comunica-se com outros membros, acessa jogos e conteúdos gravados.
+    \item \textbf{Tutor:} mediador comunitário responsável por organizar atividades, gerenciar membros e comunicar atualizações.
+    \item \textbf{Sistema de Notificações} $\langle\langle$\textit{system}$\rangle\rangle$: componente interno responsável pelo envio automático de lembretes e alertas.
+\end{itemize}
+
+Nos diagramas, setas tracejadas \textbf{\textcolor{blue}{azuis}} indicam relacionamento $\langle\langle$\textit{include}$\rangle\rangle$ (inclusão obrigatória) e setas tracejadas \textbf{\textcolor{orange}{laranja}} indicam $\langle\langle$\textit{extend}$\rangle\rangle$ (extensão opcional).
+
+\subsection{Diagrama do Ator: Sênior}
+
+\noindent O diagrama detalha os casos de uso do ator \textbf{Sênior} (UC01--UC06, UC11, UC12). O \textit{Sistema de Notificações} dispara o UC05. Setas \textbf{\textcolor[HTML]{1A5276}{azuis}} = \textit{include}; setas \textbf{\textcolor[HTML]{E67E22}{laranja}} = \textit{extend}.
+
+\vspace{0.3cm}
+\begin{center}
+\includegraphics[width=0.90\linewidth,height=0.72\textheight,keepaspectratio]{images/diagrama_senior.png}
+\end{center}
+
+\clearpage
+
+\subsection{Diagrama do Ator: Tutor}
+
+\noindent O diagrama detalha os casos de uso do ator \textbf{Tutor} (UC01, UC07--UC10, UC05). Setas \textbf{\textcolor[HTML]{1A5276}{azuis}} = \textit{include}; setas \textbf{\textcolor[HTML]{E67E22}{laranja}} = \textit{extend}.
+
+\vspace{0.3cm}
+\begin{center}
+\includegraphics[width=0.90\linewidth,keepaspectratio]{images/diagrama_tutor.png}
+\end{center}
+
+
+\clearpage
+
+\subsection{Especificações dos Casos de Uso}
+
+\subsection*{UC01 -- Realizar Login}
+
+\textbf{Atores:} Sênior, Tutor
+
+\textbf{Descrição:} Permite que o usuário acesse a plataforma mediante autenticação simplificada.
+
+\textbf{Pré-condições:}
+\begin{itemize}
+    \item Usuário previamente cadastrado no sistema.
+    \item Dispositivo com acesso à internet.
+\end{itemize}
+
+\textbf{Fluxo Principal:}
+\begin{enumerate}
+    \item O usuário acessa a tela inicial da plataforma.
+    \item O sistema exibe os campos de e-mail/telefone e senha com fonte ampliada.
+    \item O usuário informa suas credenciais.
+    \item O sistema valida as credenciais.
+    \item O sistema exibe a tela inicial personalizada do usuário.
+\end{enumerate}
+
+\textbf{Fluxos Alternativos:}
+\begin{itemize}
+    \item 4a. Credenciais inválidas → sistema exibe mensagem de erro clara e permite nova tentativa.
+    \item 4b. Usuário esqueceu a senha → sistema oferece recuperação via e-mail ou SMS.
+    \item 3a. Login com reconhecimento biométrico (impressão digital / face) → sistema autentica sem senha.
+\end{itemize}
+
+\textbf{Pós-condições:}
+\begin{itemize}
+    \item Usuário autenticado e com acesso às funcionalidades da plataforma.
+    \item Sessão registrada com \textit{timestamp} de acesso.
+\end{itemize}
+
+\newpage
+
+\subsection*{UC03 -- Participar de Atividade \textit{Online}}
+
+\textbf{Atores:} Sênior
+
+\textbf{Descrição:} Permite que o sênior visualize e participe de uma atividade online previamente agendada pelo tutor.
+
+\textbf{Pré-condições:}
+\begin{itemize}
+    \item Usuário autenticado no sistema.
+    \item Atividade previamente cadastrada e agendada por um tutor (UC08).
+    \item Atividade no status ``em andamento'' ou ``em breve''.
+\end{itemize}
+
+\textbf{Fluxo Principal:}
+\begin{enumerate}
+    \item O sênior acessa o calendário de atividades (UC02).
+    \item O sistema exibe as atividades disponíveis com data, hora e descrição.
+    \item O sênior seleciona a atividade desejada.
+    \item O sistema exibe os detalhes da atividade e o botão ``Entrar''.
+    \item O sênior confirma a participação clicando em ``Entrar''.
+    \item O sistema redireciona o usuário para o ambiente da atividade (sala virtual, vídeo ou quiz).
+    \item O sênior participa da atividade.
+    \item O sistema registra a presença do sênior ao final da atividade.
+\end{enumerate}
+
+\textbf{Fluxos Alternativos:}
+\begin{itemize}
+    \item 5a. Atividade ainda não iniciada → sistema exibe contagem regressiva e lembrete.
+    \item 6a. Falha na conexão → sistema exibe mensagem e oferece opção de reconexão.
+    \item 7a. Sênior abandona a atividade antes do fim → sistema registra participação parcial.
+\end{itemize}
+
+\textbf{Pós-condições:}
+\begin{itemize}
+    \item Presença do sênior registrada no histórico da atividade.
+    \item Tutor pode visualizar a lista de participantes (UC07).
+\end{itemize}
+
+\newpage
+
+\subsection*{UC08 -- Criar/Agendar Atividade}
+
+\textbf{Atores:} Tutor
+
+\textbf{Descrição:} Permite que o tutor crie e agende uma nova atividade para os membros da comunidade.
+
+\textbf{Pré-condições:}
+\begin{itemize}
+    \item Tutor autenticado no sistema.
+    \item Ao menos um membro cadastrado na comunidade.
+\end{itemize}
+
+\textbf{Fluxo Principal:}
+\begin{enumerate}
+    \item O tutor acessa o módulo de gestão de atividades.
+    \item O sistema exibe o formulário de criação de atividade.
+    \item O tutor informa: título, descrição, tipo de atividade, data, horário e duração.
+    \item O tutor seleciona os membros destinatários (todos ou grupos específicos).
+    \item O tutor confirma a criação da atividade.
+    \item O sistema registra a atividade e a exibe no calendário.
+    \item O sistema notifica automaticamente os membros selecionados (UC05).
+\end{enumerate}
+
+\textbf{Fluxos Alternativos:}
+\begin{itemize}
+    \item 3a. Data/horário conflitante com outra atividade → sistema alerta o tutor e permite ajuste.
+    \item 5a. Tutor cancela antes de confirmar → nenhuma atividade é criada.
+    \item 3b. Tutor edita uma atividade existente → sistema atualiza os dados e renotifica os membros (UC10).
+\end{itemize}
+
+\textbf{Pós-condições:}
+\begin{itemize}
+    \item Atividade visível no calendário para os membros selecionados.
+    \item Notificações enviadas aos participantes via Sistema de Notificações.
+\end{itemize}
+
+\newpage
+
+\subsection*{UC04 -- Enviar Mensagem}
+
+\textbf{Atores:} Sênior
+
+\textbf{Descrição:} Permite que o sênior envie mensagens de texto para outros membros da comunidade, promovendo a interação social.
+
+\textbf{Pré-condições:}
+\begin{itemize}
+    \item Usuário autenticado no sistema.
+    \item Destinatário cadastrado e pertencente à mesma comunidade.
+\end{itemize}
+
+\textbf{Fluxo Principal:}
+\begin{enumerate}
+    \item O sênior acessa o módulo de mensagens.
+    \item O sistema exibe a lista de contatos da comunidade.
+    \item O sênior seleciona o contato desejado.
+    \item O sistema abre a conversa com o contato selecionado.
+    \item O sênior digita e envia a mensagem.
+    \item O sistema registra e entrega a mensagem ao destinatário.
+    \item O destinatário recebe uma notificação de nova mensagem.
+\end{enumerate}
+
+\textbf{Fluxos Alternativos:}
+\begin{itemize}
+    \item 5a. Sênior envia mensagem de voz → sistema registra e entrega o áudio ao destinatário.
+    \item 6a. Destinatário \textit{offline} → sistema armazena a mensagem e entrega quando o destinatário acessar a plataforma.
+    \item 2a. Nenhum contato disponível → sistema orienta o sênior a aguardar o tutor cadastrar membros (UC10).
+\end{itemize}
+
+\textbf{Pós-condições:}
+\begin{itemize}
+    \item Mensagem entregue ao destinatário e registrada no histórico de conversas.
+    \item Destinatário notificado (se configurado).
+\end{itemize}
+
+\newpage
+
+\subsection*{UC02 -- Visualizar Calendário de Atividades}
+
+\textbf{Atores:} Sênior
+
+\textbf{Descrição:} Permite que o sênior visualize todas as atividades programadas pelo tutor, organizadas em formato de calendário.
+
+\textbf{Pré-condições:}
+\begin{itemize}
+    \item Usuário autenticado no sistema.
+    \item Ao menos uma atividade cadastrada pelo tutor.
+\end{itemize}
+
+\textbf{Fluxo Principal:}
+\begin{enumerate}
+    \item O sênior acessa a tela principal da plataforma.
+    \item O sistema exibe o calendário com as atividades programadas destacadas por data.
+    \item O sênior navega entre os dias/semanas do calendário.
+    \item O sênior seleciona uma atividade para ver seus detalhes (título, horário, descrição).
+    \item O sistema exibe a tela de detalhes com botão de participação.
+\end{enumerate}
+
+\textbf{Fluxos Alternativos:}
+\begin{itemize}
+    \item 2a. Nenhuma atividade cadastrada → sistema exibe mensagem ``Nenhuma atividade programada no momento''.
+    \item 4a. Atividade já encerrada → sistema exibe informação histórica sem botão de participação.
+\end{itemize}
+
+\textbf{Pós-condições:}
+\begin{itemize}
+    \item Sênior visualizou os detalhes das atividades disponíveis.
+\end{itemize}
+
+\newpage
+
+\subsection*{UC05 -- Receber Lembrete}
+
+\textbf{Atores:} Sênior (receptor), Sistema de Notificações (disparador)
+
+\textbf{Descrição:} O sistema envia automaticamente lembretes ao sênior sobre atividades próximas, evitando que ele perca eventos agendados.
+
+\textbf{Pré-condições:}
+\begin{itemize}
+    \item Sênior com cadastro ativo e notificações habilitadas no dispositivo.
+    \item Atividade agendada pelo tutor (UC08) com ao menos 24 horas de antecedência.
+\end{itemize}
+
+\textbf{Fluxo Principal:}
+\begin{enumerate}
+    \item O Sistema de Notificações verifica as atividades agendadas com até 24 horas de antecedência.
+    \item O sistema identifica os sêniores inscritos na atividade.
+    \item O sistema envia uma notificação \textit{push} para cada sênior com: nome da atividade, data e horário.
+    \item O sênior recebe e visualiza o lembrete no dispositivo.
+    \item O sênior acessa a plataforma diretamente pelo lembrete (opcional).
+\end{enumerate}
+
+\textbf{Fluxos Alternativos:}
+\begin{itemize}
+    \item 3a. Dispositivo do sênior \textit{offline} → sistema armazena a notificação e entrega quando o dispositivo reconectar.
+    \item 3b. Notificações desabilitadas → sistema registra o lembrete no histórico interno, acessível ao sênior ao abrir a plataforma.
+    \item 1a. Atividade cancelada pelo tutor → sistema envia notificação de cancelamento em substituição ao lembrete.
+\end{itemize}
+
+\textbf{Pós-condições:}
+\begin{itemize}
+    \item Sênior notificado sobre a atividade agendada.
+    \item Registro do envio da notificação armazenado no sistema.
+\end{itemize}
+
+\newpage
+
+\subsection*{UC06 -- Acessar Tutoriais de Ajuda}
+
+\textbf{Atores:} Sênior
+
+\textbf{Descrição:} Permite que o sênior acesse vídeos tutoriais e guias de ajuda sobre o uso da plataforma, reduzindo a insegurança tecnológica.
+
+\textbf{Pré-condições:}
+\begin{itemize}
+    \item Usuário autenticado no sistema.
+    \item Conexão com a internet disponível.
+\end{itemize}
+
+\textbf{Fluxo Principal:}
+\begin{enumerate}
+    \item O sênior acessa a seção ``Ajuda'' da plataforma.
+    \item O sistema exibe uma lista de tutoriais organizados por tema (ex.: ``Como entrar em uma atividade'', ``Como enviar mensagem'').
+    \item O sênior seleciona o tutorial desejado.
+    \item O sistema exibe o vídeo ou guia passo a passo com linguagem simples e fontes ampliadas.
+    \item O sênior assiste ao tutorial e retorna à tela anterior.
+\end{enumerate}
+
+\textbf{Fluxos Alternativos:}
+\begin{itemize}
+    \item 2a. Nenhum tutorial disponível → sistema exibe contato de suporte do tutor.
+    \item 4a. Falha no carregamento do vídeo → sistema oferece versão em texto do tutorial.
+\end{itemize}
+
+\textbf{Pós-condições:}
+\begin{itemize}
+    \item Sênior orientado sobre a funcionalidade consultada.
+\end{itemize}
+
+\newpage
+
+\subsection*{UC07 -- Gerenciar Participantes}
+
+\textbf{Atores:} Tutor
+
+\textbf{Descrição:} Permite que o tutor visualize e gerencie a lista de participantes inscritos em cada atividade, controlando presença e acesso.
+
+\textbf{Pré-condições:}
+\begin{itemize}
+    \item Tutor autenticado no sistema.
+    \item Ao menos uma atividade criada (UC08).
+    \item Ao menos um membro cadastrado (UC09).
+\end{itemize}
+
+\textbf{Fluxo Principal:}
+\begin{enumerate}
+    \item O tutor acessa o módulo de gestão de atividades.
+    \item O sistema exibe a lista de atividades criadas pelo tutor.
+    \item O tutor seleciona uma atividade.
+    \item O sistema exibe a lista de participantes inscritos com nome, status de presença e contato.
+    \item O tutor pode confirmar, remover ou adicionar participantes manualmente.
+    \item O sistema atualiza a lista e notifica os membros afetados.
+\end{enumerate}
+
+\textbf{Fluxos Alternativos:}
+\begin{itemize}
+    \item 4a. Nenhum participante inscrito → sistema exibe lista vazia com opção de adicionar manualmente.
+    \item 5a. Tutor remove participante → sistema notifica o membro removido via Sistema de Notificações.
+\end{itemize}
+
+\textbf{Pós-condições:}
+\begin{itemize}
+    \item Lista de participantes atualizada e visível ao tutor.
+    \item Membros afetados notificados sobre alterações.
+\end{itemize}
+
+\newpage
+
+\subsection*{UC09 -- Cadastrar Membro}
+
+\textbf{Atores:} Tutor
+
+\textbf{Descrição:} Permite que o tutor registre novos membros na plataforma, concedendo-lhes acesso às funcionalidades do sênior.
+
+\textbf{Pré-condições:}
+\begin{itemize}
+    \item Tutor autenticado no sistema.
+    \item Dados do novo membro disponíveis (nome, e-mail ou telefone).
+\end{itemize}
+
+\textbf{Fluxo Principal:}
+\begin{enumerate}
+    \item O tutor acessa o módulo de gestão de membros.
+    \item O sistema exibe o formulário de cadastro.
+    \item O tutor informa nome, e-mail ou telefone do novo membro.
+    \item O sistema valida os dados e verifica se o e-mail/telefone já está cadastrado.
+    \item O sistema cria a conta e envia credenciais de acesso ao novo membro por e-mail ou SMS.
+    \item O sistema confirma o cadastro ao tutor.
+\end{enumerate}
+
+\textbf{Fluxos Alternativos:}
+\begin{itemize}
+    \item 4a. E-mail ou telefone já cadastrado → sistema alerta o tutor e cancela o cadastro duplicado.
+    \item 4b. Dados inválidos (formato incorreto) → sistema destaca os campos com erro e solicita correção.
+    \item 5a. Falha no envio das credenciais → sistema armazena o cadastro e tutor pode reenviar manualmente.
+\end{itemize}
+
+\textbf{Pós-condições:}
+\begin{itemize}
+    \item Novo membro cadastrado com acesso à plataforma.
+    \item Credenciais de acesso enviadas ao membro.
+\end{itemize}
+
+\newpage
+
+\subsection*{UC10 -- Comunicar Atualização}
+
+\textbf{Atores:} Tutor
+
+\textbf{Descrição:} Permite que o tutor envie comunicados e atualizações sobre atividades (mudanças de horário, cancelamentos, novidades) a todos os membros ou grupos específicos.
+
+\textbf{Pré-condições:}
+\begin{itemize}
+    \item Tutor autenticado no sistema.
+    \item Ao menos um membro cadastrado.
+\end{itemize}
+
+\textbf{Fluxo Principal:}
+\begin{enumerate}
+    \item O tutor acessa o módulo de comunicados.
+    \item O sistema exibe o formulário de nova mensagem.
+    \item O tutor redige o comunicado e seleciona os destinatários (todos ou grupos).
+    \item O tutor confirma o envio.
+    \item O sistema envia o comunicado via notificação \textit{push} e registra no histórico de mensagens.
+    \item Os membros selecionados recebem o comunicado.
+\end{enumerate}
+
+\textbf{Fluxos Alternativos:}
+\begin{itemize}
+    \item 3a. Tutor vincula o comunicado a uma atividade específica (estende UC08) → sistema pré-preenche os destinatários inscritos na atividade.
+    \item 4a. Tutor cancela antes de confirmar → comunicado descartado, sem envio.
+    \item 5a. Membro \textit{offline} → comunicado entregue quando o membro acessar a plataforma.
+\end{itemize}
+
+\textbf{Pós-condições:}
+\begin{itemize}
+    \item Comunicado entregue aos destinatários selecionados.
+    \item Registro do comunicado salvo no histórico da plataforma.
+\end{itemize}
+
+\newpage
+
+\subsection*{UC11 -- Acessar Jogos}
+
+\textbf{Atores:} Sênior, Tutor (disponibiliza sessão ao vivo)
+
+\textbf{Descrição:} Permite que o sênior acesse jogos cognitivos disponíveis na plataforma, incluindo jogos \textit{offline} individuais e sessões de bingo ao vivo organizadas pelo tutor. Baseado no artefato legado ``Jogos'' (G4, G5, G7, G8).
+
+\textbf{Pré-condições:}
+\begin{itemize}
+    \item Sênior autenticado no sistema.
+    \item Para bingo ao vivo: tutor deve ter disponibilizado um link de sessão ativo.
+\end{itemize}
+
+\textbf{Fluxo Principal (jogo \textit{offline}):}
+\begin{enumerate}
+    \item O sênior acessa a seção ``Jogos'' da plataforma.
+    \item O sistema exibe as opções: jogos \textit{offline} e bingo ao vivo (se disponível).
+    \item O sênior seleciona um jogo \textit{offline}.
+    \item O sistema carrega e exibe o jogo na tela.
+    \item O sênior joga e, ao finalizar, retorna à tela principal.
+\end{enumerate}
+
+\textbf{Fluxo Alternativo (bingo ao vivo):}
+\begin{itemize}
+    \item 3a. Sênior seleciona ``Bingo ao vivo'' → sistema acessa o link da sessão disponibilizado pelo tutor e redireciona o sênior para a reunião externa, exibindo a cartela de bingo na tela.
+    \item 3b. Sessão de bingo encerrada → sistema informa o sênior e remove a opção da lista.
+\end{itemize}
+
+\textbf{Fluxos de Exceção:}
+\begin{itemize}
+    \item Falha de conexão → sistema exibe mensagem de erro e orienta o sênior a verificar a internet.
+    \item Servidor da sessão indisponível → sistema informa que o link pode estar desatualizado.
+\end{itemize}
+
+\textbf{Pós-condições:}
+\begin{itemize}
+    \item Sênior participou de um jogo cognitivo na plataforma.
+    \item Para bingo ao vivo: sessão registrada e opção removida do menu após encerramento.
+\end{itemize}
+
+\newpage
+
+\subsection*{UC12 -- Assistir Aula Gravada}
+
+\textbf{Atores:} Sênior
+
+\textbf{Descrição:} Permite que o sênior acesse e assista a vídeos gravados de aulas de atividades físicas (ginástica, alongamento, etc.) disponibilizados na plataforma, no seu próprio ritmo. Baseado no artefato legado ``Atividades Físicas'' (G1, G3, G6).
+
+\textbf{Pré-condições:}
+\begin{itemize}
+    \item Sênior autenticado no sistema.
+    \item Ao menos uma aula gravada disponível na plataforma.
+    \item Conexão com a internet ativa.
+\end{itemize}
+
+\textbf{Fluxo Principal:}
+\begin{enumerate}
+    \item O sênior acessa a seção de atividades físicas gravadas.
+    \item O sistema exibe a lista de aulas disponíveis com título, duração e miniatura.
+    \item O sênior seleciona a aula desejada.
+    \item O sistema carrega e inicia a reprodução do vídeo.
+    \item O sênior assiste à aula; controles de pausa, avanço (+10s) e retrocesso (-10s) estão visíveis.
+    \item Ao finalizar, o sistema exibe tela de conclusão e retorna ao menu.
+\end{enumerate}
+
+\textbf{Fluxos Alternativos:}
+\begin{itemize}
+    \item 5a. Sênior toca na tela durante a reprodução → sistema exibe os controles (pausar, avançar 10s, retroceder 10s, sair).
+    \item 5b. Sênior pausa e retoma depois → sistema retoma do ponto onde parou.
+    \item 6a. Sênior sai antes do fim → sistema registra progresso parcial e oferece opção de continuar na próxima vez.
+\end{itemize}
+
+\textbf{Fluxos de Exceção:}
+\begin{itemize}
+    \item Falha na conexão durante reprodução → sistema tenta reconectar por 30 segundos; se não conseguir, exibe: ``Falha na conexão. Verifique sua internet e tente novamente.''
+\end{itemize}
+
+\textbf{Pós-condições:}
+\begin{itemize}
+    \item Histórico de visualização do sênior atualizado.
+    \item Sênior retorna à tela principal ao concluir ou sair.
+\end{itemize}
+
+\newpage
+
+%===============================================================================
+\bibliography{referencias}
+
+\end{document}

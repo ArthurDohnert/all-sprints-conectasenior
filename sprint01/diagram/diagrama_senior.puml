@@ -1,0 +1,84 @@
+@startuml diagrama_senior
+
+' ============================================================
+' Diagrama de Casos de Uso – Ator: Sênior
+' Plataforma Digital para Adultos 65+
+' INF01127 - Engenharia de Software - UFRGS
+' ============================================================
+
+left to right direction
+
+skinparam defaultFontSize 18
+skinparam defaultFontName Arial
+skinparam dpi 150
+
+skinparam usecase {
+    BackgroundColor #EAF4FB
+    BorderColor #2980B9
+    FontSize 17
+}
+
+skinparam actor {
+    BorderColor #1A5276
+    FontColor #1A5276
+    FontSize 18
+}
+
+skinparam rectangle {
+    BorderColor #2C3E50
+    BorderThickness 2
+    FontStyle bold
+    FontSize 18
+}
+
+skinparam ArrowColor #2C3E50
+skinparam ArrowFontSize 15
+
+' ─── Atores ───────────────────────────────────────────────
+actor "Sênior" as senior
+actor "Sistema de\nNotificações\n<<system>>" as notif
+
+' ─── Limite do sistema ────────────────────────────────────
+rectangle "Plataforma Digital para Adultos 65+ – Visão do Sênior" {
+
+    usecase "UC01\nRealizar Login" as UC01
+
+    usecase "UC02\nVisualizar Calendário\nde Atividades" as UC02
+    usecase "UC03\nParticipar de\nAtividade Online" as UC03
+
+    usecase "UC04\nEnviar Mensagem" as UC04
+
+    usecase "UC05\nReceber Lembrete" as UC05
+
+    usecase "UC06\nAcessar Tutoriais\nde Ajuda" as UC06
+
+    usecase "UC11\nAcessar Jogos" as UC11
+    usecase "UC12\nAssistir Aula\nGravada" as UC12
+}
+
+' ─── Associações diretas: Sênior ──────────────────────────
+senior --> UC01
+senior --> UC02
+senior --> UC03
+senior --> UC04
+senior --> UC05
+senior --> UC06
+senior --> UC11
+senior --> UC12
+
+' ─── Associações: Sistema de Notificações ─────────────────
+notif --> UC05
+
+' ─── include (azul): UC03 inclui UC02 ────────────────────
+UC03 .[#1A5276,dashed,thickness=2].> UC02 : <color:#1A5276><<include>></color>
+
+' ─── include (azul): todos os UCs requerem autenticação via UC01 ───
+UC02 .[#1A5276,dashed,thickness=2].> UC01 : <color:#1A5276><<include>></color>
+UC03 .[#1A5276,dashed,thickness=2].> UC01 : <color:#1A5276><<include>></color>
+UC04 .[#1A5276,dashed,thickness=2].> UC01 : <color:#1A5276><<include>></color>
+UC05 .[#1A5276,dashed,thickness=2].> UC01 : <color:#1A5276><<include>></color>
+UC06 .[#1A5276,dashed,thickness=2].> UC01 : <color:#1A5276><<include>></color>
+UC11 .[#1A5276,dashed,thickness=2].> UC01 : <color:#1A5276><<include>></color>
+UC12 .[#1A5276,dashed,thickness=2].> UC01 : <color:#1A5276><<include>></color>
+
+@enduml

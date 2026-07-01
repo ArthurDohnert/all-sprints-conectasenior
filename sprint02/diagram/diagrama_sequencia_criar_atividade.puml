@@ -1,0 +1,111 @@
+@startuml diagrama_sequencia_criar_atividade
+
+' ============================================================
+' Diagrama de Sequência – UC08: Criar/Agendar Atividade
+' Plataforma Digital para Adultos 65+
+' INF01127 - Engenharia de Software - UFRGS
+' ============================================================
+
+skinparam defaultFontSize 24
+skinparam defaultFontName Arial
+skinparam dpi 130
+skinparam sequenceMessageAlign center
+
+skinparam participant {
+    BackgroundColor #EAF4FB
+    BorderColor #2980B9
+    FontSize 23
+}
+
+skinparam actor {
+    BorderColor #1A5276
+    FontColor #1A5276
+    FontSize 24
+}
+
+skinparam ArrowColor #2C3E50
+skinparam ArrowFontSize 21
+skinparam SequenceLifeLineBorderColor #2980B9
+skinparam SequenceBoxBackgroundColor #F4F6F7
+skinparam SequenceBoxBorderColor #AAB7B8
+
+title UC08 – Criar/Agendar Atividade
+
+actor "Tutor" as tutor
+participant "Interface\n(Streamlit)" as app
+participant "ServicoAtividade" as service
+participant "RepositorioAtividade" as repo
+participant "ServicoNotificacao" as notifService
+participant "SistemaNotificacoes" as notifSys
+database "PostgreSQL" as db
+
+== Fluxo Principal ==
+
+tutor -> app : acessa página de atividades
+app --> tutor : exibe formulário de criação
+
+tutor -> app : preenche título, tipo, data,\nhorário, duração e destinatários
+tutor -> app : confirma criação (clica em "Criar")
+
+app -> service : criar_atividade(dados, destinatarios)
+activate service
+
+service -> service : validar_dados(dados)
+
+alt Data/horário conflitante com outra atividade
+    service --> app : ConflitoProgramacaoException
+    deactivate service
+    app --> tutor : alerta de conflito;\nsolita ajuste de data/horário
+
+else Dados válidos
+    service -> repo : salvar(atividade)
+    activate repo
+    repo -> db : INSERT INTO atividades ...
+    activate db
+    db --> repo : Atividade (id gerado)
+    deactivate db
+    repo --> service : Atividade salva
+    deactivate repo
+
+    service -> notifService : notificar_participantes(atividade, destinatarios)
+    activate notifService
+
+    loop para cada Sênior destinatário
+        notifService -> notifSys : enviar_lembrete(senior, atividade)
+        activate notifSys
+        notifSys -> db : INSERT INTO notificacoes\n(tipo=LEMBRETE, ...)
+        activate db
+        db --> notifSys : ok
+        deactivate db
+        notifSys --> notifService : lembrete armazenado
+        deactivate notifSys
+    end
+
+    notifService --> service : notificações enviadas
+    deactivate notifService
+
+    service --> app : Atividade criada
+    deactivate service
+    app --> tutor : confirmação de criação\ne calendário atualizado
+end
+
+== Fluxo Alternativo: Editar Atividade Existente ==
+
+tutor -> app : seleciona atividade e edita dados
+app -> service : atualizar_atividade(id, dados)
+activate service
+service -> repo : atualizar(atividade)
+activate repo
+repo -> db : UPDATE atividades ...
+db --> repo : ok
+deactivate repo
+service -> notifService : renotificar_participantes(atividade)
+activate notifService
+notifService -> notifSys : enviar_comunicado(tipo=COMUNICADO, ...)
+notifSys --> notifService : ok
+deactivate notifService
+service --> app : Atividade atualizada
+deactivate service
+app --> tutor : exibe confirmação de atualização
+
+@enduml

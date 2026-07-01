@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ConectaSênior — Protótipo</title>
+    <meta name="description" content="ConectaSênior — plataforma acessível que conecta adultos 65+ a atividades, jogos, aulas e mensagens." />
+
+    <!-- React + ReactDOM (UMD) e Babel para compilar o JSX no navegador -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone@7.25.6/babel.min.js"></script>
+
+    <!-- Tailwind CSS (Play CDN) + tokens da marca ConectaSênior -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              primary: "#1A3A6B",
+              accent: "#E87722",
+              surface: "#FFFFFF",
+              ink: "#1A1A2E",
+              muted: "#6B7280",
+              error: "#C0392B",
+              success: "#27AE60",
+              cog: "#1A3A6B",
+              fis: "#27AE60",
+              soc: "#E87722",
+              jogo: "#8E44AD",
+            },
+            fontFamily: {
+              sans: ["system-ui", "Segoe UI", "Roboto", "Helvetica", "Arial", "sans-serif"],
+            },
+          },
+        },
+      };
+    </script>
+
+    <style>
+      html { font-size: 18px; }
+      body { margin: 0; background: #F8F7F4; line-height: 1.6; -webkit-font-smoothing: antialiased; color: #1A1A2E; }
+      #root { min-height: 100%; }
+
+      a:focus-visible, button:focus-visible, input:focus-visible,
+      select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {
+        outline: 3px solid #1A3A6B;
+        outline-offset: 2px;
+        border-radius: 6px;
+      }
+
+      input::placeholder, textarea::placeholder { color: #6B7280; }
+
+      .cs-card {
+        background: #FFFFFF;
+        border-radius: 14px;
+        padding: 18px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, .08);
+        margin-bottom: 16px;
+      }
+
+      @keyframes cs-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
+      .cs-pulse { animation: cs-pulse 1.2s ease-in-out infinite; }
+    </style>
+  </head>
+
+  <body>
+    <div id="root"></div>
+
+    <script type="text/babel" data-presets="react">
+      const { useState } = React;
+
+      /* ============================================================
+         DADOS FICTÍCIOS (mock) — equivalentes à versão Streamlit
+         ============================================================ */
+      const SENIOR = { nome: "Maria Aparecida Silva", primeiro: "Maria", idade: 72, iniciais: "MA" };
+      const TUTOR = { nome: "Carlos Eduardo Santos", primeiro: "Carlos", idade: 48, iniciais: "CE" };
+      const DATA_DEMO = "Sexta-feira, 5 de junho de 2026";
+
+      const TIPOS = {
+        cognitiva: { rotulo: "Cognitiva", cor: "#1A3A6B" },
+        fisica: { rotulo: "Física", cor: "#27AE60" },
+        social: { rotulo: "Social", cor: "#E87722" },
+        jogo: { rotulo: "Jogo ao Vivo", cor: "#8E44AD" },
+      };
+
+      const ATIVIDADES = [
+        { id: "yoga", titulo: "Yoga com Professora Ana", tipo: "fisica", dia: "Hoje", data: "05/06", hora: "10h00", duracao: "1h", participantes: 12, descricao: "Aula de yoga suave para alongar o corpo e relaxar a mente. Traga uma toalha e roupas confortáveis. Indicada para todos os níveis." },
+        { id: "bingo", titulo: "Bingo ao Vivo", tipo: "jogo", dia: "Amanhã", data: "06/06", hora: "15h00", duracao: "1h30", participantes: 28, descricao: "Nosso famoso bingo ao vivo com prêmios e muita diversão. Chame os amigos e participe!" },
+        { id: "palavras", titulo: "Palavras Cruzadas", tipo: "cognitiva", dia: "Sexta", data: "12/06", hora: "14h00", duracao: "1h", participantes: 9, descricao: "Exercite a memória e o vocabulário resolvendo palavras cruzadas em grupo, no seu ritmo." },
+        { id: "danca", titulo: "Dança Sênior", tipo: "social", dia: "Sábado", data: "13/06", hora: "09h00", duracao: "1h", participantes: 15, descricao: "Movimente-se ao som de músicas animadas. Dançar faz bem ao corpo e ao coração!" },
+      ];
+
+      const ATIVIDADES_DO_DIA = { 5: "yoga", 6: "bingo" };
+      const DIAS_EXTENSO = { 1: "Segunda-feira", 2: "Terça-feira", 3: "Quarta-feira", 4: "Quinta-feira", 5: "Sexta-feira", 6: "Sábado", 7: "Domingo" };
+
+      const MEMBROS = [
+        { nome: "Maria Aparecida Silva", contato: "maria.silva@email.com", iniciais: "MA" },
+        { nome: "João Batista Souza", contato: "(11) 98888-1010", iniciais: "JB" },
+        { nome: "Ana Lúcia Ferreira", contato: "ana.lucia@email.com", iniciais: "AL" },
+        { nome: "Pedro Henrique Lima", contato: "(11) 97777-2020", iniciais: "PH" },
+        { nome: "Rosa Maria Oliveira", contato: "rosa.maria@email.com", iniciais: "RM" },
+        { nome: "Antônio Carlos Dias", contato: "(11) 96666-3030", iniciais: "AC" },
+      ];
+
+      const CONTATOS = [
+        { id: 1, nome: "Ana Lúcia Ferreira", iniciais: "AL", previa: "Bom dia, Maria! Vai na yoga hoje? 😊", hora: "09:12", naoLidas: 2 },
+        { id: 2, nome: "João Batista Souza", iniciais: "JB", previa: "Adorei o bingo de ontem!", hora: "Ontem", naoLidas: 0 },
+        { id: 3, nome: "Rosa Maria Oliveira", iniciais: "RM", previa: "Te mando a receita do bolo depois 🍰", hora: "Ontem", naoLidas: 1 },
+        { id: 4, nome: "Grupo da Caminhada", iniciais: "GC", previa: "Pedro: Amanhã às 7h no parque!", hora: "Seg", naoLidas: 0 },
+      ];
+
+      const CONVERSA_INICIAL = [
+        { de: "contato", texto: "Bom dia, Maria! Tudo bem com você? 😊" },
+        { de: "contato", texto: "Vai participar da yoga hoje às 10h?" },
+        { de: "eu", texto: "Bom dia, Ana! Estou ótima, graças a Deus." },
+        { de: "eu", texto: "Vou sim! Já estou me arrumando 🧘" },
+        { de: "contato", texto: "Que maravilha! A gente se vê lá então 💙" },
+      ];
+
+      const JOGOS = [
+        { emoji: "🔤", nome: "Palavras Cruzadas" },
+        { emoji: "🧩", nome: "Jogo da Memória" },
+        { emoji: "🔢", nome: "Sudoku" },
+        { emoji: "❓", nome: "Quiz do Dia" },
+      ];
+
+      const AULAS = [
+        { id: 1, titulo: "Yoga para Iniciantes", instrutor: "Profa. Ana Beatriz", duracao: "45min", categoria: "Yoga", cor: "#1A3A6B" },
+        { id: 2, titulo: "Alongamento Matinal", instrutor: "Prof. Roberto Alves", duracao: "30min", categoria: "Alongamento", cor: "#27AE60" },
+        { id: 3, titulo: "Dança de Salão Básica", instrutor: "Profa. Cláudia Reis", duracao: "60min", categoria: "Dança", cor: "#8E44AD" },
+        { id: 4, titulo: "Caminhada Guiada", instrutor: "Prof. Marcos Pinho", duracao: "20min", categoria: "Alongamento", cor: "#E87722" },
+      ];
+      const CATEGORIAS_AULA = ["Todas", "Alongamento", "Yoga", "Dança"];
+
+      const TUTORIAIS = [
+        { emoji: "📅", titulo: "Como entrar em uma atividade", desc: "Passo a passo para participar das atividades.",
+          passos: ['Toque em "Atividades" no menu lateral.', 'Escolha a atividade desejada e toque em "Ver detalhes".', 'Toque no botão verde "Entrar na Atividade".', "Pronto! Você já está participando. 🎉"] },
+        { emoji: "💬", titulo: "Como enviar uma mensagem", desc: "Converse com seus amigos e tutores.",
+          passos: ['Toque em "Mensagens" no menu lateral.', "Escolha a pessoa com quem deseja falar.", "Digite sua mensagem na caixa de texto.", "Toque no botão azul de enviar. ✉️"] },
+        { emoji: "🎮", titulo: "Como usar os jogos", desc: "Divirta-se com jogos e passatempos.",
+          passos: ['Abra a seção "Jogos".', 'Escolha um jogo e toque em "Jogar".', "Siga as instruções na tela.", "Bom jogo! 🎲"] },
+        { emoji: "🎬", titulo: "Como assistir uma aula", desc: "Veja aulas gravadas quando quiser.",
+          passos: ['Abra a seção "Aulas".', 'Escolha uma aula e toque em "Assistir".', "Use os controles para pausar ou voltar.", "Aproveite a aula! ▶️"] },
+        { emoji: "🔑", titulo: "Como recuperar minha senha", desc: "Esqueceu a senha? Sem problemas.",
+          passos: ['Na tela de login, toque em "Esqueci minha senha".', "Informe seu e-mail ou telefone.", "Você receberá um código para criar uma nova senha.", "Crie uma senha nova e fácil de lembrar. 🔐"] },
+      ];
+
+      const NOTIFICACOES = [
+        { id: 1, emoji: "🔔", tipo: "Lembrete", titulo: "Yoga começa em 2 horas", desc: "Yoga com Professora Ana às 10h. Prepare-se!", tempo: "há 10 min", lida: false },
+        { id: 2, emoji: "📢", tipo: "Comunicado", titulo: "Novo horário do Bingo", desc: "O bingo de amanhã passou para as 15h.", tempo: "há 1 hora", lida: false },
+        { id: 3, emoji: "✅", tipo: "Confirmação", titulo: "Inscrição confirmada", desc: "Você está inscrita na Dança Sênior de sábado.", tempo: "há 3 horas", lida: false },
+        { id: 4, emoji: "🔔", tipo: "Lembrete", titulo: "Aula nova disponível", desc: '"Alongamento Matinal" já está nas Aulas Gravadas.', tempo: "Ontem", lida: true },
+        { id: 5, emoji: "❌", tipo: "Cancelamento", titulo: "Atividade cancelada", desc: "A oficina de pintura de quinta foi cancelada.", tempo: "Há 2 dias", lida: true },
+      ];
+
+      const PARTICIPANTES = [
+        { nome: "João Batista Souza", iniciais: "JB", presente: true },
+        { nome: "Ana Lúcia Ferreira", iniciais: "AL", presente: true },
+        { nome: "Pedro Henrique Lima", iniciais: "PH", presente: false },
+        { nome: "Rosa Maria Oliveira", iniciais: "RM", presente: true },
+        { nome: "Antônio Carlos Dias", iniciais: "AC", presente: false },
+        { nome: "Benedita Aparecida", iniciais: "BA", presente: true },
+      ];
+
+      const ATIVIDADES_RECENTES = [
+        { titulo: "Yoga com Professora Ana", quando: "Hoje • 10h", tipo: "fisica" },
+        { titulo: "Bingo ao Vivo", quando: "Amanhã • 15h", tipo: "jogo" },
+        { titulo: "Palavras Cruzadas", quando: "Sexta • 14h", tipo: "cognitiva" },
+      ];
+
+      const NAV_SENIOR = [
+        { label: "Início", icon: "🏠", screen: "senior-home", matches: ["senior-home"] },
+        { label: "Atividades", icon: "📅", screen: "atividades", matches: ["atividades", "activity-detail"] },
+        { label: "Mensagens", icon: "💬", screen: "mensagens", matches: ["mensagens"] },
+        { label: "Jogos", icon: "🎮", screen: "jogos", matches: ["jogos"] },
+        { label: "Aulas", icon: "🎬", screen: "aulas", matches: ["aulas"] },
+        { label: "Central de Ajuda", icon: "❓", screen: "ajuda", matches: ["ajuda"] },
+        { label: "Notificações", icon: "🔔", screen: "notificacoes", matches: ["notificacoes"] },
+      ];
+      const NAV_TUTOR = [
+        { label: "Painel", icon: "🏠", screen: "tutor-home", matches: ["tutor-home"] },
+        { label: "Atividades", icon: "📅", screen: "atividades", matches: ["atividades", "activity-detail"] },
+        { label: "Criar Atividade", icon: "➕", screen: "criar-atividade", matches: ["criar-atividade"] },
+        { label: "Membros", icon: "👥", screen: "membros", matches: ["membros"] },
+        { label: "Presença", icon: "✅", screen: "presenca", matches: ["presenca"] },
+        { label: "Notificações", icon: "🔔", screen: "notificacoes", matches: ["notificacoes"] },
+      ];
+
+      /* ============================================================
+         COMPONENTES REUTILIZÁVEIS
+         ============================================================ */
+      function Botao({ children, onClick, variante = "primary", className = "", disabled }) {
+        const estilos = {
+          primary: { background: "#1A3A6B", color: "#fff", border: "none" },
+          verde: { background: "#27AE60", color: "#fff", border: "none" },
+          laranja: { background: "#E87722", color: "#fff", border: "none" },
+          ghost: { background: "#fff", color: "#1A3A6B", border: "2px solid #1A3A6B" },
+        }[variante];
+        return (
+          <button onClick={onClick} disabled={disabled}
+            className={"w-full font-bold transition active:scale-[.99] " + className}
+            style={{ minHeight: "56px", fontSize: "18px", borderRadius: "12px", opacity: disabled ? .5 : 1, ...estilos }}>
+            {children}
+          </button>
+        );
+      }
+
+      function Input({ label, type = "text", placeholder, value, onChange }) {
+        return (
+          <div className="mb-4">
+            {label && <label className="block font-bold mb-2" style={{ fontSize: "18px" }}>{label}</label>}
+            <input type={type} placeholder={placeholder} value={value} onChange={onChange}
+              className="w-full px-4"
+              style={{ minHeight: "56px", fontSize: "18px", background: "#fff", color: "#1A1A2E", border: "2px solid rgba(26,58,107,.25)", borderRadius: "12px", boxSizing: "border-box" }} />
+          </div>
+        );
+      }
+
+      function CampoSenha({ label, placeholder, value, onChange }) {
+        const [mostrar, setMostrar] = useState(false);
+        return (
+          <div className="mb-4">
+            <label className="block font-bold mb-2" style={{ fontSize: "18px" }}>{label}</label>
+            <div className="relative">
+              <input type={mostrar ? "text" : "password"} placeholder={placeholder} value={value} onChange={onChange}
+                className="w-full pl-4 pr-14"
+                style={{ minHeight: "56px", fontSize: "18px", background: "#fff", color: "#1A1A2E", border: "2px solid rgba(26,58,107,.25)", borderRadius: "12px", boxSizing: "border-box" }} />
+              <button type="button" onClick={() => setMostrar((m) => !m)}
+                aria-label={mostrar ? "Ocultar senha" : "Mostrar senha"}
+                className="absolute right-2 top-1/2 -translate-y-1/2 px-2"
+                style={{ background: "#fff", color: "#1A1A2E", fontSize: "20px" }}>
+                {mostrar ? "🙈" : "👁"}
+              </button>
+            </div>
+          </div>
+        );
+      }
+
+      function Avatar({ iniciais, size = 44, bg = "#1A3A6B" }) {
+        return (
+          <span className="inline-flex items-center justify-center shrink-0"
+            style={{ width: size, height: size, borderRadius: "50%", background: bg, color: "#fff", fontWeight: 800, fontSize: size * 0.36 }}>
+            {iniciais}
+          </span>
+        );
+      }
+
+      function Badge({ children, bg, color = "#fff" }) {
+        return (
+          <span className="inline-flex items-center font-bold"
+            style={{ background: bg, color, borderRadius: "999px", padding: "4px 12px", fontSize: "14px" }}>
+            {children}
+          </span>
+        );
+      }
+
+      function BarraTopo({ titulo }) {
+        return (
+          <div className="mb-4" style={{ background: "#1A3A6B", color: "#fff", borderRadius: "14px", padding: "22px 24px", fontSize: "26px", fontWeight: 800 }}>
+            {titulo}
+          </div>
+        );
+      }
+
+      function VoltarInicio({ navigate, isTutor }) {
+        return (
+          <div className="mb-3">
+            <button onClick={() => navigate(isTutor ? "tutor-home" : "senior-home")} className="font-bold"
+              style={{ background: "#fff", color: "#1A3A6B", border: "2px solid #1A3A6B", borderRadius: "12px", minHeight: "48px", padding: "0 18px", fontSize: "16px" }}>
+              🏠 {isTutor ? "Voltar ao Painel" : "Voltar ao Início"}
+            </button>
+          </div>
+        );
+      }
+
+      function CabecalhoHome({ badge, isTutor, onSino }) {
+        return (
+          <div className="flex items-center justify-between mb-5"
+            style={{ background: "#1A3A6B", borderRadius: "16px", padding: "14px 22px", minHeight: "76px" }}>
+            <div className="flex items-center gap-2" style={{ color: "#fff", fontSize: "24px", fontWeight: 800 }}>
+              🤝 ConectaSênior {isTutor && <Badge bg="#E87722">Tutor</Badge>}
+            </div>
+            <button onClick={onSino} className="font-extrabold"
+              style={{ background: "rgba(255,255,255,.16)", color: "#fff", borderRadius: "12px", minHeight: "48px", padding: "0 16px", fontSize: "20px" }}>
+              🔔 {badge}
+            </button>
+          </div>
+        );
+      }
+
+      function CardAtividade({ atv, children }) {
+        const t = TIPOS[atv.tipo];
+        return (
+          <div className="cs-card" style={{ borderLeft: "8px solid " + t.cor }}>
+            <div className="flex items-start justify-between gap-2">
+              <h3 style={{ margin: 0, fontSize: "20px", fontWeight: 800, color: "#1A1A2E", lineHeight: 1.3 }}>{atv.titulo}</h3>
+              <Badge bg={t.cor}>{t.rotulo}</Badge>
+            </div>
+            <p style={{ color: "#6B7280", fontWeight: 600, fontSize: "16px", margin: "6px 0 0" }}>
+              📅 {atv.dia} • ⏰ {atv.hora} • ⏱ {atv.duracao}
+            </p>
+            {children && <div className="mt-3">{children}</div>}
+          </div>
+        );
+      }
+
+      function CardEstatistica({ numero, rotulo, cor }) {
+        return (
+          <div className="cs-card" style={{ textAlign: "center" }}>
+            <div style={{ fontSize: "28px", fontWeight: 900, lineHeight: 1, color: cor }}>{numero}</div>
+            <div style={{ color: "#6B7280", fontWeight: 700, fontSize: "13px", marginTop: 6 }}>{rotulo}</div>
+          </div>
+        );
+      }
+
+      function Bolha({ texto, eu }) {
+        return (
+          <div style={{ display: "flex", justifyContent: eu ? "flex-end" : "flex-start" }}>
+            <div style={{ borderRadius: "18px", padding: "12px 16px", fontSize: "18px", lineHeight: 1.5, maxWidth: "80%", marginBottom: "10px", boxShadow: "0 1px 2px rgba(0,0,0,.08)", background: eu ? "#1A3A6B" : "#fff", color: eu ? "#fff" : "#1A1A2E" }}>
+              {texto}
+            </div>
+          </div>
+        );
+      }
+
+      function Aviso({ children, bg, cor }) {
+        return (
+          <div style={{ background: bg, color: cor, borderRadius: "14px", padding: "16px", marginBottom: "18px", fontSize: "17px", lineHeight: 1.4 }}>
+            {children}
+          </div>
+        );
+      }
+
+      function ItemNotificacao({ n }) {
+        return (
+          <div className="cs-card" style={{ borderLeft: n.lida ? "8px solid transparent" : "8px solid #1A3A6B", background: n.lida ? "#EFEFEC" : "#fff", display: "flex", gap: "12px", alignItems: "flex-start" }}>
+            <span style={{ fontSize: "24px" }}>{n.emoji}</span>
+            <div>
+              <div className="mb-1">
+                <Badge bg="#E8EDF5" color="#1A3A6B">{n.tipo}</Badge>
+                {!n.lida && <span style={{ width: 10, height: 10, borderRadius: "50%", background: "#1A3A6B", display: "inline-block", marginLeft: 8 }} />}
+              </div>
+              <p style={{ fontWeight: 800, fontSize: "18px", margin: 0, color: "#1A1A2E" }}>{n.titulo}</p>
+              <p style={{ fontSize: "16px", margin: "2px 0 0", color: "#6B7280" }}>{n.desc}</p>
+              <p style={{ fontSize: "13px", fontWeight: 600, margin: "6px 0 0", color: "#6B7280" }}>{n.tempo}</p>
+            </div>
+          </div>
+        );
+      }
+
+      function Sidebar({ perfil, active, navigate, onSair }) {
+        const itens = perfil === "tutor" ? NAV_TUTOR : NAV_SENIOR;
+        const itemEstilo = (ativo) => ({
+          minHeight: "52px", borderRadius: "12px", padding: "0 14px", color: "#fff", fontSize: "18px",
+          border: "1px solid rgba(255,255,255,.28)", background: ativo ? "rgba(255,255,255,.24)" : "rgba(255,255,255,.10)",
+        });
+        return (
+          <aside className="shrink-0" style={{ width: 264, background: "#1A3A6B", position: "sticky", top: 0, height: "100vh", overflowY: "auto", padding: "20px 14px" }}>
+            <div style={{ color: "#fff", fontWeight: 800, fontSize: "22px", padding: "4px 4px 0" }}>🤝 ConectaSênior</div>
+            <div style={{ color: "rgba(255,255,255,.85)", fontSize: "15px", padding: "0 4px 14px" }}>
+              Perfil: {perfil === "tutor" ? "Tutor" : "Sênior"}
+            </div>
+            {itens.map((it) => (
+              <button key={it.screen} onClick={() => navigate(it.screen)}
+                className="w-full text-left font-bold mb-1" style={itemEstilo(it.matches.includes(active))}>
+                {it.icon}  {it.label}
+              </button>
+            ))}
+            <div style={{ borderTop: "1px solid rgba(255,255,255,.2)", margin: "12px 0" }} />
+            <button onClick={onSair} className="w-full text-left font-bold" style={itemEstilo(false)}>🚪  Sair</button>
+          </aside>
+        );
+      }
+
+      /* ============================================================
+         TELA: LOGIN
+         ============================================================ */
+      function LoginScreen({ navigate }) {
+        const [email, setEmail] = useState("");
+        const [senha, setSenha] = useState("");
+        const [erro, setErro] = useState("");
+        const [info, setInfo] = useState("");
+
+        const entrar = () => {
+          if (!email.trim() || !senha.trim()) {
+            setErro("Por favor, informe seu e-mail/telefone e sua senha.");
+            return;
+          }
+          const tutor = email.toLowerCase().includes("tutor");
+          navigate(tutor ? "tutor-home" : "senior-home", tutor ? "tutor" : "senior");
+        };
+
+        return (
+          <div className="min-h-screen flex items-center justify-center p-6" style={{ background: "#F8F7F4" }}>
+            <div className="w-full" style={{ maxWidth: 520 }}>
+              <div className="text-center mb-6" style={{ background: "linear-gradient(160deg,#1A3A6B,#22508F)", borderRadius: "18px", padding: "34px 20px" }}>
+                <div style={{ fontSize: "46px" }}>🤝</div>
+                <div style={{ color: "#fff", fontSize: "30px", fontWeight: 900 }}>ConectaSênior</div>
+                <div style={{ color: "rgba(255,255,255,.85)", fontSize: "16px", marginTop: "6px" }}>
+                  Conectando pessoas, fortalecendo comunidades
+                </div>
+              </div>
+
+              <Input label="Seu e-mail ou telefone" placeholder="exemplo@email.com"
+                value={email} onChange={(e) => { setEmail(e.target.value); setErro(""); }} />
+              <CampoSenha label="Sua senha" placeholder="••••••••"
+                value={senha} onChange={(e) => { setSenha(e.target.value); setErro(""); }} />
+
+              {erro && <Aviso bg="#FDECEA" cor="#C0392B"><strong>⚠️ {erro}</strong></Aviso>}
+              {info && <Aviso bg="#E8EDF5" cor="#1A3A6B">{info}</Aviso>}
+
+              <Botao onClick={entrar}>Entrar</Botao>
+              <div className="mt-3">
+                <Botao variante="ghost" onClick={() => setInfo("Procure seu tutor para redefinir a sua senha com segurança.")}>
+                  Esqueci minha senha
+                </Botao>
+              </div>
+
+              <p className="text-center mt-4" style={{ color: "#6B7280", fontSize: "16px" }}>
+                Primeira vez? <strong style={{ color: "#1A1A2E" }}>Fale com seu tutor.</strong>
+              </p>
+
+              <div className="mt-6 pt-5" style={{ borderTop: "1px solid rgba(26,58,107,.15)" }}>
+                <p className="text-center font-bold mb-3" style={{ color: "#6B7280", fontSize: "13px" }}>ACESSO RÁPIDO (DEMONSTRAÇÃO)</p>
+                <div className="grid grid-cols-2 gap-3">
+                  <Botao variante="ghost" onClick={() => navigate("senior-home", "senior")}>👤 Sênior</Botao>
+                  <Botao variante="laranja" onClick={() => navigate("tutor-home", "tutor")}>🎓 Tutor</Botao>
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      }
+
+      /* ============================================================
+         TELAS DO SÊNIOR
+         ============================================================ */
+      function SeniorHome({ navigate, abrirAtividade }) {
+        const naoLidas = NOTIFICACOES.filter((n) => !n.lida).length;
+        const proxima = ATIVIDADES[0];
+        const itensNav = [
+          { label: "Atividades", icon: "📅", screen: "atividades" },
+          { label: "Mensagens", icon: "💬", screen: "mensagens" },
+          { label: "Jogos", icon: "🎮", screen: "jogos" },
+          { label: "Aulas", icon: "🎬", screen: "aulas" },
+        ];
+        return (
+          <div>
+            <CabecalhoHome badge={naoLidas} onSino={() => navigate("notificacoes")} />
+            <div className="grid grid-cols-2 gap-5">
+              <div className="cs-card">
+                <div style={{ fontSize: "24px", fontWeight: 900, color: "#1A1A2E" }}>Olá, {SENIOR.primeiro}! Bom dia 😊</div>
+                <div style={{ color: "#6B7280", fontWeight: 600, fontSize: "16px", marginTop: "6px" }}>{DATA_DEMO}</div>
+              </div>
+              <div className="cs-card" style={{ borderLeft: "8px solid #E87722" }}>
+                <div style={{ color: "#E87722", fontWeight: 700, fontSize: "15px" }}>PRÓXIMA ATIVIDADE</div>
+                <h3 style={{ margin: "2px 0 0", fontSize: "20px", fontWeight: 800, color: "#1A1A2E" }}>{proxima.titulo}</h3>
+                <div style={{ color: "#6B7280", fontWeight: 600, fontSize: "17px" }}>Hoje às 10h</div>
+                <div style={{ color: "#E87722", fontWeight: 700, fontSize: "16px", margin: "4px 0 12px" }}>⏳ Em 2 horas</div>
+                <Botao variante="verde" onClick={() => abrirAtividade("yoga")}>Entrar</Botao>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-4 gap-4 mt-2 mb-5">
+              {itensNav.map((it) => (
+                <Botao key={it.screen} variante="ghost" onClick={() => navigate(it.screen)}>{it.icon} {it.label}</Botao>
+              ))}
+            </div>
+
+            <div className="flex justify-center">
+              <div style={{ maxWidth: 360, width: "100%" }}>
+                <Botao variante="ghost" onClick={() => navigate("ajuda")}>❓ Central de Ajuda</Botao>
+              </div>
+            </div>
+          </div>
+        );
+      }
+
+      function AtividadesScreen({ navigate, isTutor, abrirAtividade }) {
+        const [dia, setDia] = useState(5);
+        const atv = ATIVIDADES.find((a) => a.id === ATIVIDADES_DO_DIA[dia]);
+        return (
+          <div>
+            <VoltarInicio navigate={navigate} isTutor={isTutor} />
+            <BarraTopo titulo="Atividades" />
+            <div className="grid gap-6" style={{ gridTemplateColumns: "2fr 3fr" }}>
+              <div>
+                <div className="flex items-center gap-3">
+                  <button onClick={() => setDia(dia === 1 ? 7 : dia - 1)} aria-label="Dia anterior"
+                    className="font-black" style={{ background: "#fff", color: "#1A3A6B", border: "2px solid #1A3A6B", borderRadius: "12px", minHeight: "56px", width: "56px", fontSize: "30px", lineHeight: 1 }}>‹</button>
+                  <div className="flex-1 text-center">
+                    <div style={{ fontSize: "24px", fontWeight: 900, color: "#1A3A6B", textTransform: "uppercase" }}>{DIAS_EXTENSO[dia]}</div>
+                    <div style={{ fontSize: "16px", color: "#6B7280" }}>{dia} de junho</div>
+                  </div>
+                  <button onClick={() => setDia(dia === 7 ? 1 : dia + 1)} aria-label="Próximo dia"
+                    className="font-black" style={{ background: "#fff", color: "#1A3A6B", border: "2px solid #1A3A6B", borderRadius: "12px", minHeight: "56px", width: "56px", fontSize: "30px", lineHeight: 1 }}>›</button>
+                </div>
+                <p className="text-center mt-2" style={{ color: "#6B7280", fontWeight: 600 }}>Dias com atividades: Sexta-feira e Sábado</p>
+              </div>
+              <div>
+                {atv ? (
+                  <CardAtividade atv={atv}>
+                    <Botao onClick={() => abrirAtividade(atv.id)}>Ver detalhes</Botao>
+                  </CardAtividade>
+                ) : (
+                  <div className="cs-card text-center" style={{ padding: "28px" }}>
+                    <div style={{ fontSize: "46px" }}>😊</div>
+                    <div style={{ fontWeight: 800, fontSize: "19px", color: "#1A1A2E" }}>Nenhuma atividade neste dia.</div>
+                    <div style={{ color: "#6B7280", fontWeight: 600 }}>Aproveite para descansar!</div>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        );
+      }
+
+      function ActivityDetail({ navigate, isTutor, selAtividade }) {
+        const atv = ATIVIDADES.find((a) => a.id === selAtividade) || ATIVIDADES[0];
+        const t = TIPOS[atv.tipo];
+        const [lembrete, setLembrete] = useState(true);
+        const [entrou, setEntrou] = useState(false);
+        return (
+          <div>
+            <VoltarInicio navigate={navigate} isTutor={isTutor} />
+            <BarraTopo titulo={atv.titulo} />
+            <button onClick={() => navigate("atividades")} className="font-bold mb-4"
+              style={{ background: "#fff", color: "#1A3A6B", border: "2px solid #1A3A6B", borderRadius: "12px", minHeight: "48px", padding: "0 18px", fontSize: "16px" }}>
+              ← Voltar para Atividades
+            </button>
+
+            <div className="mx-auto" style={{ maxWidth: 600 }}>
+              <div className="mb-3"><Badge bg={t.cor}>{t.rotulo}</Badge></div>
+
+              <div className="cs-card flex justify-around text-center">
+                <div><div style={{ fontSize: "24px" }}>📅</div><div style={{ fontWeight: 700 }}>{atv.data}</div></div>
+                <div><div style={{ fontSize: "24px" }}>⏰</div><div style={{ fontWeight: 700 }}>{atv.hora}</div></div>
+                <div><div style={{ fontSize: "24px" }}>⏱</div><div style={{ fontWeight: 700 }}>{atv.duracao}</div></div>
+              </div>
+
+              <p style={{ fontSize: "18px", lineHeight: 1.6, color: "#1A1A2E" }}>{atv.descricao}</p>
+              <p style={{ fontWeight: 700, fontSize: "18px", color: "#1A1A2E" }}>👥 {atv.participantes} participantes confirmados</p>
+
+              <Aviso bg="#FEF0E6" cor="#E87722">
+                <strong style={{ fontSize: "18px" }}>⏳ Começa em 1h 30min</strong><br />
+                <span style={{ opacity: .9 }}>Prepare-se para participar!</span>
+              </Aviso>
+
+              <div className="cs-card flex items-center justify-between">
+                <span className="font-bold" style={{ fontSize: "18px" }}>🔔 Receber lembrete</span>
+                <button onClick={() => setLembrete((v) => !v)} role="switch" aria-checked={lembrete}
+                  className="rounded-full transition" style={{ width: 64, height: 36, background: lembrete ? "#27AE60" : "#cbced4", padding: 3, display: "flex", justifyContent: lembrete ? "flex-end" : "flex-start" }}>
+                  <span className="block rounded-full bg-white shadow" style={{ width: 30, height: 30 }} />
+                </button>
+              </div>
+
+              {entrou ? (
+                <div>
+                  <Aviso bg="#E8F8EF" cor="#27AE60">
+                    <strong>✓ Você entrou na atividade!</strong><br />
+                    <span>Bom proveito. O lembrete continuará ativo até o início.</span>
+                  </Aviso>
+                  <Botao onClick={() => navigate("atividades")}>Voltar para Atividades</Botao>
+                </div>
+              ) : (
+                <Botao variante="verde" onClick={() => setEntrou(true)}>Entrar na Atividade</Botao>
+              )}
+            </div>
+          </div>
+        );
+      }
+
+      function MensagensScreen({ navigate, isTutor }) {
+        const [aberta, setAberta] = useState(null);
+        const [msgs, setMsgs] = useState(CONVERSA_INICIAL);
+        const [texto, setTexto] = useState("");
+        const abrir = (c) => { setAberta(c); setMsgs(CONVERSA_INICIAL); };
+        const enviar = () => { if (!texto.trim()) return; setMsgs([...msgs, { de: "eu", texto }]); setTexto(""); };
+        return (
+          <div>
+            <VoltarInicio navigate={navigate} isTutor={isTutor} />
+            <BarraTopo titulo="Mensagens" />
+            <div className="grid gap-6" style={{ gridTemplateColumns: "2fr 3fr" }}>
+              <div>
+                <input placeholder="🔍 Buscar conversa..." className="w-full px-4 mb-3"
+                  style={{ minHeight: "52px", fontSize: "17px", background: "#fff", color: "#1A1A2E", border: "2px solid rgba(26,58,107,.25)", borderRadius: "12px", boxSizing: "border-box" }} />
+                {CONTATOS.map((c) => (
+                  <button key={c.id} onClick={() => abrir(c)}
+                    className="w-full flex items-center gap-3 p-3 mb-2 text-left"
+                    style={{ background: aberta && aberta.id === c.id ? "#E8EDF5" : "#fff", border: "1px solid rgba(26,58,107,.12)", borderRadius: "12px" }}>
+                    <Avatar iniciais={c.iniciais} />
+                    <div className="flex-1 min-w-0">
+                      <p className="font-extrabold truncate" style={{ fontSize: "18px", color: "#1A1A2E" }}>{c.nome}</p>
+                      <p className="truncate" style={{ fontSize: "16px", color: "#6B7280" }}>{c.previa}</p>
+                    </div>
+                    {c.naoLidas > 0 && <Badge bg="#1A3A6B">{c.naoLidas}</Badge>}
+                  </button>
+                ))}
+              </div>
+
+              <div>
+                {!aberta ? (
+                  <div className="cs-card text-center" style={{ padding: "48px", color: "#6B7280" }}>
+                    <div style={{ fontSize: "46px" }}>💬</div>
+                    <div className="font-bold" style={{ fontSize: "18px" }}>Selecione uma conversa para começar.</div>
+                  </div>
+                ) : (
+                  <div className="cs-card">
+                    <div className="flex items-center gap-3 mb-4">
+                      <Avatar iniciais={aberta.iniciais} size={40} bg="#E87722" />
+                      <span style={{ fontWeight: 800, fontSize: "20px", color: "#1A3A6B" }}>{aberta.nome}</span>
+                    </div>
+                    <div className="mb-3">
+                      {msgs.map((m, i) => <Bolha key={i} texto={m.texto} eu={m.de === "eu"} />)}
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <input value={texto} onChange={(e) => setTexto(e.target.value)}
+                        onKeyDown={(e) => { if (e.key === "Enter") enviar(); }}
+                        placeholder="Escreva uma mensagem..." className="flex-1 px-4"
+                        style={{ minHeight: "52px", fontSize: "18px", background: "#fff", color: "#1A1A2E", border: "2px solid rgba(26,58,107,.25)", borderRadius: "12px", boxSizing: "border-box" }} />
+                      <button onClick={enviar} aria-label="Enviar" className="shrink-0"
+                        style={{ width: "52px", height: "52px", borderRadius: "12px", background: "#1A3A6B", color: "#fff", fontSize: "22px" }}>➤</button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        );
+      }
+
+      function JogosScreen({ navigate, isTutor, abrirAtividade }) {
+        const [toast, setToast] = useState("");
+        const jogar = (nome) => { setToast("Abrindo " + nome + "..."); setTimeout(() => setToast(""), 2000); };
+        return (
+          <div>
+            <VoltarInicio navigate={navigate} isTutor={isTutor} />
+            <BarraTopo titulo="Jogos e Passatempos" />
+            <div style={{ background: "linear-gradient(135deg,#E87722,#F39C4A)", borderRadius: "14px", padding: "18px", marginBottom: "14px" }}>
+              <div style={{ color: "#fff", fontWeight: 800, fontSize: "20px" }}>🎱 Bingo ao Vivo</div>
+              <div style={{ color: "rgba(255,255,255,.92)", fontWeight: 600 }}>Acontecendo agora!</div>
+            </div>
+            <Botao onClick={() => abrirAtividade("bingo")}>Entrar no Bingo</Botao>
+
+            <div className="grid grid-cols-4 gap-4 mt-5">
+              {JOGOS.map((j) => (
+                <div key={j.nome} className="cs-card text-center">
+                  <div style={{ fontSize: "46px" }}>{j.emoji}</div>
+                  <div className="mb-3" style={{ fontWeight: 800, fontSize: "17px", color: "#1A1A2E" }}>{j.nome}</div>
+                  <Botao onClick={() => jogar(j.nome)}>Jogar</Botao>
+                </div>
+              ))}
+            </div>
+
+            {toast && (
+              <div className="fixed left-1/2 -translate-x-1/2" style={{ bottom: "24px", background: "#1A1A2E", color: "#fff", padding: "12px 20px", borderRadius: "10px", fontWeight: 700 }}>
+                {toast}
+              </div>
+            )}
+          </div>
+        );
+      }
+
+      function AulasScreen({ navigate, isTutor }) {
+        const [filtro, setFiltro] = useState("Todas");
+        const [aula, setAula] = useState(null);
+        const [tocando, setTocando] = useState(true);
+        const lista = filtro === "Todas" ? AULAS : AULAS.filter((a) => a.categoria === filtro);
+
+        if (aula) {
+          return (
+            <div>
+              <VoltarInicio navigate={navigate} isTutor={isTutor} />
+              <BarraTopo titulo={aula.titulo} />
+              <button onClick={() => setAula(null)} className="font-bold mb-4"
+                style={{ background: "#fff", color: "#1A3A6B", border: "2px solid #1A3A6B", borderRadius: "12px", minHeight: "48px", padding: "0 18px", fontSize: "16px" }}>
+                ← Voltar para Aulas
+              </button>
+              <div className="mx-auto" style={{ maxWidth: 680 }}>
+                <div className="flex items-center justify-center mb-3" style={{ height: "380px", background: "#1A1A2E", borderRadius: "14px" }}>
+                  <span style={{ color: "#fff", fontSize: "72px" }}>▶</span>
+                </div>
+                <div style={{ fontWeight: 800, fontSize: "21px", color: "#1A1A2E" }}>{aula.titulo}</div>
+                <div style={{ color: "#6B7280", fontWeight: 600 }}>{aula.instrutor} • {aula.duracao}</div>
+                <div style={{ height: "10px", background: "#E8EDF5", borderRadius: "999px", marginTop: "10px" }}>
+                  <div style={{ height: "10px", width: "35%", background: "#1A3A6B", borderRadius: "999px" }} />
+                </div>
+                <div className="flex justify-between" style={{ color: "#6B7280", fontWeight: 600, fontSize: "14px", margin: "4px 0 16px" }}>
+                  <span>00:14</span><span>{aula.duracao}</span>
+                </div>
+                <div className="grid grid-cols-3 gap-3">
+                  <Botao variante="ghost">⏮ 10s</Botao>
+                  <Botao onClick={() => setTocando((t) => !t)}>{tocando ? "⏸ Pausar" : "▶ Reproduzir"}</Botao>
+                  <Botao variante="ghost">⏭ 10s</Botao>
+                </div>
+              </div>
+            </div>
+          );
+        }
+
+        return (
+          <div>
+            <VoltarInicio navigate={navigate} isTutor={isTutor} />
+            <BarraTopo titulo="Aulas Gravadas" />
+            <div className="flex gap-2 mb-4 flex-wrap">
+              {CATEGORIAS_AULA.map((c) => (
+                <button key={c} onClick={() => setFiltro(c)} className="font-bold px-4"
+                  style={{ minHeight: "48px", fontSize: "16px", borderRadius: "999px", background: filtro === c ? "#1A3A6B" : "#E8EDF5", color: filtro === c ? "#fff" : "#1A3A6B" }}>{c}</button>
+              ))}
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              {lista.map((a) => (
+                <div key={a.id} className="cs-card" style={{ padding: 0, overflow: "hidden" }}>
+                  <div className="relative flex items-center justify-center" style={{ height: "160px", background: a.cor }}>
+                    <span style={{ color: "#fff", fontSize: "52px" }}>▶</span>
+                    <span className="absolute" style={{ bottom: "8px", right: "8px", background: "rgba(0,0,0,.55)", color: "#fff", borderRadius: "6px", padding: "2px 8px", fontSize: "13px", fontWeight: 700 }}>{a.duracao}</span>
+                  </div>
+                  <div className="p-4">
+                    <div style={{ fontWeight: 800, fontSize: "19px", color: "#1A1A2E" }}>{a.titulo}</div>
+                    <div className="mb-3" style={{ color: "#6B7280", fontWeight: 600 }}>{a.instrutor}</div>
+                    <Botao onClick={() => { setTocando(true); setAula(a); }}>Assistir</Botao>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        );
+      }
+
+      function AjudaScreen({ navigate, isTutor }) {
+        const [aberto, setAberto] = useState(null);
+        return (
+          <div>
+            <VoltarInicio navigate={navigate} isTutor={isTutor} />
+            <BarraTopo titulo="Central de Ajuda" />
+            <h2 className="mb-4" style={{ fontSize: "22px", fontWeight: 900, color: "#1A1A2E" }}>Como posso te ajudar?</h2>
+            <div className="grid grid-cols-2 gap-4">
+              {TUTORIAIS.map((tut, i) => {
+                const open = aberto === i;
+                return (
+                  <div key={i} className="cs-card">
+                    <div className="flex items-start gap-3">
+                      <span style={{ fontSize: "30px" }}>{tut.emoji}</span>
+                      <div>
+                        <h3 style={{ margin: 0, fontSize: "18px", fontWeight: 800, color: "#1A1A2E", lineHeight: 1.3 }}>{tut.titulo}</h3>
+                        <p style={{ margin: "2px 0 0", fontSize: "15px", color: "#6B7280", fontWeight: 600 }}>{tut.desc}</p>
+                      </div>
+                    </div>
+                    <button onClick={() => setAberto(open ? null : i)} className="w-full font-bold mt-3 text-white"
+                      style={{ minHeight: "48px", fontSize: "16px", borderRadius: "12px", background: open ? "#6B7280" : "#1A3A6B" }}>
+                      {open ? "Fechar" : "Ver Tutorial"}
+                    </button>
+                    {open && (
+                      <ol className="mt-3 space-y-2">
+                        {tut.passos.map((p, j) => (
+                          <li key={j} className="flex gap-3 items-start">
+                            <span className="inline-flex items-center justify-center shrink-0 text-white font-bold"
+                              style={{ width: 28, height: 28, borderRadius: "50%", background: "#E87722", fontSize: 15 }}>{j + 1}</span>
+                            <span style={{ fontSize: "17px", lineHeight: 1.5, color: "#1A1A2E" }}>{p}</span>
+                          </li>
+                        ))}
+                      </ol>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        );
+      }
+
+      function NotificacoesScreen({ navigate, isTutor }) {
+        const [itens, setItens] = useState(NOTIFICACOES);
+        const marcarTodas = () => setItens(itens.map((n) => ({ ...n, lida: true })));
+        return (
+          <div>
+            <VoltarInicio navigate={navigate} isTutor={isTutor} />
+            <div className="flex items-center gap-4 mb-1">
+              <div className="flex-1"><BarraTopo titulo="Notificações" /></div>
+              <button onClick={marcarTodas} className="font-bold shrink-0"
+                style={{ background: "#fff", color: "#1A3A6B", border: "2px solid #1A3A6B", borderRadius: "12px", minHeight: "56px", padding: "0 18px", fontSize: "16px" }}>
+                Marcar todas como lidas
+              </button>
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              {itens.map((n) => <ItemNotificacao key={n.id} n={n} />)}
+            </div>
+          </div>
+        );
+      }
+
+      /* ============================================================
+         TELAS DO TUTOR
+         ============================================================ */
+      function TutorPainel({ navigate }) {
+        const naoLidas = NOTIFICACOES.filter((n) => !n.lida).length;
+        const atalhos = [
+          { label: "Criar Atividade", icon: "➕", screen: "criar-atividade" },
+          { label: "Membros", icon: "👥", screen: "membros" },
+          { label: "Comunicados", icon: "📢", screen: "notificacoes" },
+          { label: "Agenda", icon: "📅", screen: "atividades" },
+        ];
+        return (
+          <div>
+            <CabecalhoHome badge={naoLidas} isTutor onSino={() => navigate("notificacoes")} />
+            <div className="cs-card">
+              <div style={{ fontSize: "23px", fontWeight: 900, color: "#1A1A2E" }}>Olá, {TUTOR.primeiro}! 👋</div>
+              <div style={{ color: "#6B7280", fontWeight: 600 }}>Veja o resumo da sua comunidade</div>
+            </div>
+
+            <div className="grid grid-cols-3 gap-4 mb-2">
+              <CardEstatistica numero="24" rotulo="Membros" cor="#1A3A6B" />
+              <CardEstatistica numero="8" rotulo="Atividades este mês" cor="#E87722" />
+              <CardEstatistica numero="3" rotulo="Pendentes" cor="#C0392B" />
+            </div>
+
+            <div className="grid grid-cols-4 gap-4 mb-5">
+              {atalhos.map((a) => (
+                <Botao key={a.screen} variante="ghost" onClick={() => navigate(a.screen)}>{a.icon} {a.label}</Botao>
+              ))}
+            </div>
+
+            <h3 className="mb-3" style={{ fontSize: "19px", fontWeight: 800, color: "#1A1A2E" }}>Atividades recentes</h3>
+            <div className="grid grid-cols-2 gap-4">
+              {ATIVIDADES_RECENTES.map((r, i) => {
+                const cor = TIPOS[r.tipo].cor;
+                return (
+                  <div key={i} className="cs-card" style={{ borderLeft: "6px solid " + cor }}>
+                    <div style={{ fontWeight: 800, fontSize: "18px", color: "#1A1A2E" }}>{r.titulo}</div>
+                    <div className="mb-3" style={{ color: "#6B7280", fontWeight: 600, fontSize: "15px" }}>{r.quando}</div>
+                    <Botao variante="ghost" onClick={() => navigate("criar-atividade")}>✏️ Editar</Botao>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        );
+      }
+
+      function CriarAtividade({ navigate }) {
+        const [titulo, setTitulo] = useState("");
+        const [tipo, setTipo] = useState("fisica");
+        const [duracao, setDuracao] = useState("1h");
+        const [todos, setTodos] = useState(true);
+        const [marcados, setMarcados] = useState({});
+        const [criada, setCriada] = useState(false);
+        const conflito = !titulo.trim() || titulo.toLowerCase().includes("yoga");
+
+        if (criada) {
+          return (
+            <div>
+              <VoltarInicio navigate={navigate} isTutor />
+              <div className="mx-auto" style={{ maxWidth: 640 }}>
+                <BarraTopo titulo="Atividade Criada" />
+                <Aviso bg="#E8F8EF" cor="#27AE60">
+                  <strong>✅ Atividade criada!</strong><br />
+                  <span>A comunidade foi comunicada e a atividade entrou na agenda.</span>
+                </Aviso>
+                <Botao variante="verde" onClick={() => navigate("tutor-home")}>Voltar ao Painel</Botao>
+              </div>
+            </div>
+          );
+        }
+
+        return (
+          <div>
+            <VoltarInicio navigate={navigate} isTutor />
+            <div className="mx-auto" style={{ maxWidth: 640 }}>
+              <BarraTopo titulo="Nova Atividade" />
+
+              {conflito && (
+                <Aviso bg="#FEF0E6" cor="#1A1A2E">
+                  <strong>⚠️ Já existe uma atividade neste horário:</strong> Yoga às 10h
+                </Aviso>
+              )}
+
+              <Input label="Título da atividade" placeholder="Ex.: Roda de conversa"
+                value={titulo} onChange={(e) => setTitulo(e.target.value)} />
+
+              <p className="font-bold mb-2" style={{ fontSize: "18px" }}>Tipo de atividade</p>
+              <div className="flex flex-wrap gap-2 mb-4">
+                {Object.entries(TIPOS).map(([k, v]) => (
+                  <button key={k} onClick={() => setTipo(k)} className="font-bold px-4"
+                    style={{ minHeight: "48px", fontSize: "16px", borderRadius: "999px", background: tipo === k ? v.cor : "#fff", color: tipo === k ? "#fff" : v.cor, border: "2px solid " + v.cor }}>
+                    {v.rotulo}
+                  </button>
+                ))}
+              </div>
+
+              <div className="grid grid-cols-2 gap-3 mb-4">
+                <div>
+                  <label className="block font-bold mb-2" style={{ fontSize: "18px" }}>Data</label>
+                  <div className="px-4 flex items-center" style={{ minHeight: "56px", background: "#fff", color: "#1A1A2E", border: "2px solid rgba(26,58,107,.25)", borderRadius: "12px", fontSize: "17px" }}>📅 12/06/2026</div>
+                </div>
+                <div>
+                  <label className="block font-bold mb-2" style={{ fontSize: "18px" }}>Horário de início</label>
+                  <div className="px-4 flex items-center" style={{ minHeight: "56px", background: "#fff", color: "#1A1A2E", border: "2px solid rgba(26,58,107,.25)", borderRadius: "12px", fontSize: "17px" }}>⏰ 14h00</div>
+                </div>
+              </div>
+
+              <p className="font-bold mb-2" style={{ fontSize: "18px" }}>Duração</p>
+              <div className="flex flex-wrap gap-2 mb-4">
+                {["30min", "1h", "1h30", "2h"].map((d) => (
+                  <button key={d} onClick={() => setDuracao(d)} className="font-bold px-4"
+                    style={{ minHeight: "48px", fontSize: "16px", borderRadius: "999px", background: duracao === d ? "#1A3A6B" : "#fff", color: duracao === d ? "#fff" : "#1A3A6B", border: "2px solid #1A3A6B" }}>{d}</button>
+                ))}
+              </div>
+
+              <label className="block font-bold mb-2" style={{ fontSize: "18px" }}>Descrição (opcional)</label>
+              <textarea placeholder="Conte mais sobre a atividade..." rows={3}
+                className="w-full p-4 mb-4" style={{ fontSize: "17px", background: "#fff", color: "#1A1A2E", border: "2px solid rgba(26,58,107,.25)", borderRadius: "12px", boxSizing: "border-box" }} />
+
+              <div className="cs-card flex items-center justify-between">
+                <span className="font-bold" style={{ fontSize: "18px" }}>Enviar para todos os membros</span>
+                <button onClick={() => setTodos((v) => !v)} role="switch" aria-checked={todos}
+                  className="rounded-full transition" style={{ width: 64, height: 36, background: todos ? "#27AE60" : "#cbced4", padding: 3, display: "flex", justifyContent: todos ? "flex-end" : "flex-start" }}>
+                  <span className="block rounded-full bg-white shadow" style={{ width: 30, height: 30 }} />
+                </button>
+              </div>
+
+              {!todos && (
+                <div className="cs-card">
+                  {MEMBROS.map((m) => (
+                    <button key={m.nome} onClick={() => setMarcados((p) => ({ ...p, [m.nome]: !p[m.nome] }))}
+                      className="w-full flex items-center gap-3 p-2 text-left">
+                      <span className="inline-flex items-center justify-center shrink-0"
+                        style={{ width: 28, height: 28, borderRadius: "6px", border: "2px solid #1A3A6B", background: marcados[m.nome] ? "#1A3A6B" : "#fff", color: "#fff", fontSize: 16 }}>
+                        {marcados[m.nome] ? "✓" : ""}
+                      </span>
+                      <span className="font-bold" style={{ fontSize: "17px", color: "#1A1A2E" }}>{m.nome}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              <div className="mt-2"><Botao variante="verde" onClick={() => setCriada(true)}>Criar Atividade</Botao></div>
+              <div className="mt-3"><Botao variante="ghost" onClick={() => navigate("tutor-home")}>Cancelar</Botao></div>
+            </div>
+          </div>
+        );
+      }
+
+      function MembrosScreen({ navigate }) {
+        const [cadastrando, setCadastrando] = useState(false);
+        const [sucesso, setSucesso] = useState(false);
+        const [nome, setNome] = useState("");
+        const [aba, setAba] = useState("E-mail");
+
+        const encerrar = () => { setCadastrando(false); setSucesso(false); setNome(""); };
+
+        if (sucesso) {
+          return (
+            <div>
+              <VoltarInicio navigate={navigate} isTutor />
+              <div className="mx-auto" style={{ maxWidth: 560 }}>
+                <BarraTopo titulo="Cadastrar Membro" />
+                <Aviso bg="#E8F8EF" cor="#27AE60">
+                  <strong>✅ {(nome.split(" ")[0] || "Membro")} foi cadastrado!</strong><br />
+                  <span>Credenciais de acesso enviadas.</span>
+                </Aviso>
+                <Botao variante="verde" onClick={encerrar}>Concluir</Botao>
+              </div>
+            </div>
+          );
+        }
+
+        if (cadastrando) {
+          return (
+            <div>
+              <VoltarInicio navigate={navigate} isTutor />
+              <div className="mx-auto" style={{ maxWidth: 560 }}>
+                <BarraTopo titulo="Cadastrar Membro" />
+                <button onClick={encerrar} className="font-bold mb-4"
+                  style={{ background: "#fff", color: "#1A3A6B", border: "2px solid #1A3A6B", borderRadius: "12px", minHeight: "48px", padding: "0 18px", fontSize: "16px" }}>← Voltar</button>
+                <Input label="Nome completo" placeholder="Ex.: João Batista Souza" value={nome} onChange={(e) => setNome(e.target.value)} />
+                <p className="font-bold mb-2" style={{ fontSize: "18px" }}>Forma de contato</p>
+                <div className="flex gap-2 mb-4">
+                  {["E-mail", "Telefone"].map((t) => (
+                    <button key={t} onClick={() => setAba(t)} className="flex-1 font-bold"
+                      style={{ minHeight: "52px", fontSize: "17px", borderRadius: "12px", background: aba === t ? "#1A3A6B" : "#E8EDF5", color: aba === t ? "#fff" : "#1A3A6B" }}>{t}</button>
+                  ))}
+                </div>
+                <Input label={aba} placeholder={aba === "E-mail" ? "exemplo@email.com" : "(11) 99999-0000"} />
+                <Botao onClick={() => setSucesso(true)}>Cadastrar Membro</Botao>
+              </div>
+            </div>
+          );
+        }
+
+        return (
+          <div>
+            <VoltarInicio navigate={navigate} isTutor />
+            <BarraTopo titulo="Membros da Comunidade" />
+            <input placeholder="🔍 Buscar membro..." className="w-full px-4 mb-4"
+              style={{ minHeight: "52px", fontSize: "17px", background: "#fff", color: "#1A1A2E", border: "2px solid rgba(26,58,107,.25)", borderRadius: "12px", boxSizing: "border-box" }} />
+            <div className="grid grid-cols-2 gap-4">
+              {MEMBROS.map((m) => (
+                <div key={m.nome} className="cs-card flex items-center gap-3">
+                  <Avatar iniciais={m.iniciais} />
+                  <div className="flex-1 min-w-0">
+                    <p className="font-extrabold truncate" style={{ fontSize: "18px", color: "#1A1A2E" }}>{m.nome}</p>
+                    <p className="truncate" style={{ fontSize: "15px", color: "#6B7280" }}>{m.contato}</p>
+                  </div>
+                  <Badge bg="#27AE60">Ativo</Badge>
+                </div>
+              ))}
+            </div>
+            <div className="mt-3" style={{ maxWidth: 360 }}>
+              <Botao variante="laranja" onClick={() => setCadastrando(true)}>➕ Cadastrar novo membro</Botao>
+            </div>
+          </div>
+        );
+      }
+
+      function PresencaScreen({ navigate }) {
+        const [lista, setLista] = useState(PARTICIPANTES);
+        const [filtro, setFiltro] = useState("Todos");
+        const [salvo, setSalvo] = useState(false);
+        const confirmados = lista.filter((p) => p.presente).length;
+        const ausentes = lista.length - confirmados;
+        const visiveis = filtro === "Todos" ? lista : filtro === "Confirmados" ? lista.filter((p) => p.presente) : lista.filter((p) => !p.presente);
+        const alternar = (nome) => setLista((arr) => arr.map((p) => p.nome === nome ? { ...p, presente: !p.presente } : p));
+
+        return (
+          <div>
+            <VoltarInicio navigate={navigate} isTutor />
+            <BarraTopo titulo="Participantes — Yoga" />
+            <p className="font-bold mb-4" style={{ fontSize: "18px" }}>
+              <span style={{ color: "#27AE60" }}>{confirmados} confirmados</span> • <span style={{ color: "#C0392B" }}>{ausentes} ausentes</span>
+            </p>
+            <div className="flex gap-2 mb-5">
+              {["Todos", "Confirmados", "Ausentes"].map((t) => (
+                <button key={t} onClick={() => setFiltro(t)} className="flex-1 font-bold"
+                  style={{ minHeight: "48px", fontSize: "16px", borderRadius: "12px", background: filtro === t ? "#1A3A6B" : "#E8EDF5", color: filtro === t ? "#fff" : "#1A3A6B" }}>{t}</button>
+              ))}
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              {visiveis.map((p) => (
+                <div key={p.nome} className="cs-card flex items-center gap-3">
+                  <Avatar iniciais={p.iniciais} />
+                  <span className="flex-1 font-extrabold truncate" style={{ fontSize: "18px", color: "#1A1A2E" }}>{p.nome}</span>
+                  <button onClick={() => alternar(p.nome)} className="font-bold px-4 text-white"
+                    style={{ minHeight: "48px", fontSize: "15px", borderRadius: "12px", background: p.presente ? "#27AE60" : "#C0392B" }}>
+                    {p.presente ? "Presente ✓" : "Ausente ✗"}
+                  </button>
+                </div>
+              ))}
+            </div>
+            <div className="grid grid-cols-2 gap-3 mt-3" style={{ maxWidth: 560 }}>
+              <Botao variante="ghost">➕ Adicionar participante</Botao>
+              <Botao variante="verde" onClick={() => setSalvo(true)}>Salvar Presença</Botao>
+            </div>
+            {salvo && <div className="mt-3"><Aviso bg="#E8F8EF" cor="#27AE60">Presença salva com sucesso!</Aviso></div>}
+          </div>
+        );
+      }
+
+      /* ============================================================
+         APP — roteamento por estado
+         ============================================================ */
+      function App() {
+        const [screen, setScreen] = useState("login");
+        const [userType, setUserType] = useState("senior");
+        const [selAtividade, setSelAtividade] = useState("yoga");
+
+        const navigate = (novaTela, novoTipo) => {
+          if (novoTipo) setUserType(novoTipo);
+          setScreen(novaTela);
+          window.scrollTo(0, 0);
+        };
+        const abrirAtividade = (id) => { setSelAtividade(id); navigate("activity-detail"); };
+        const isTutor = userType === "tutor";
+
+        if (screen === "login") return <LoginScreen navigate={navigate} />;
+
+        const render = () => {
+          switch (screen) {
+            case "senior-home": return <SeniorHome navigate={navigate} abrirAtividade={abrirAtividade} />;
+            case "atividades": return <AtividadesScreen navigate={navigate} isTutor={isTutor} abrirAtividade={abrirAtividade} />;
+            case "activity-detail": return <ActivityDetail navigate={navigate} isTutor={isTutor} selAtividade={selAtividade} />;
+            case "mensagens": return <MensagensScreen navigate={navigate} isTutor={isTutor} />;
+            case "jogos": return <JogosScreen navigate={navigate} isTutor={isTutor} abrirAtividade={abrirAtividade} />;
+            case "aulas": return <AulasScreen navigate={navigate} isTutor={isTutor} />;
+            case "ajuda": return <AjudaScreen navigate={navigate} isTutor={isTutor} />;
+            case "notificacoes": return <NotificacoesScreen navigate={navigate} isTutor={isTutor} />;
+            case "tutor-home": return <TutorPainel navigate={navigate} />;
+            case "criar-atividade": return <CriarAtividade navigate={navigate} />;
+            case "membros": return <MembrosScreen navigate={navigate} />;
+            case "presenca": return <PresencaScreen navigate={navigate} />;
+            default: return null;
+          }
+        };
+
+        return (
+          <div className="min-h-screen flex" style={{ background: "#F8F7F4" }}>
+            <Sidebar perfil={userType} active={screen} navigate={navigate} onSair={() => navigate("login")} />
+            <main className="flex-1 min-w-0">
+              <div className="mx-auto px-8 py-8" style={{ maxWidth: 1360 }}>
+                {render()}
+              </div>
+            </main>
+          </div>
+        );
+      }
+
+      ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+    </script>
+  </body>
+</html>

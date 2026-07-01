@@ -1,0 +1,340 @@
+\documentclass[a4paper, 12pt, english]{article}
+
+\usepackage{lipsum}
+\usepackage[portuges]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{siunitx}
+\usepackage{subfig}
+\usepackage[colorinlistoftodos]{todonotes}
+\usepackage{longtable}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{indentfirst}
+\usepackage{verbatim}
+\usepackage{textcomp}
+\usepackage{gensymb}
+\usepackage{float}
+\usepackage{relsize}
+
+\usepackage{xcolor}
+\usepackage{xparse}
+\usepackage{listings}
+\usepackage{tcolorbox}
+
+\usepackage{booktabs}
+\usepackage{colortbl}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{pdflscape}
+\usepackage{afterpage}
+\usepackage[obeyspaces]{url}
+\usepackage{etoolbox}
+\usepackage[colorlinks,linkcolor=black,citecolor=black,urlcolor=blue,bookmarks=false,hypertexnames=true]{hyperref}
+\usepackage[alf,abnt-etal-list=3,abnt-etal-cite=3]{abntex2cite}
+
+\usepackage{geometry}
+\geometry{
+	paper=a4paper,
+	inner=2.5cm,
+	outer=2.5cm,
+	bindingoffset=.5cm,
+	top=2cm,
+	bottom=2cm,
+}
+
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\begin{document}
+
+%************************************TITLE PAGE**************************************%
+\begin{titlepage}
+\begin{center}
+
+\includegraphics[scale=0.18]{images/logo_ufrgs.png}\\[1cm]
+\vspace{20pt}
+\textbf{}\\[1.5cm]
+
+{\Huge \textbf{Plataforma Digital para Adultos 65+}}\\[1.5cm]
+Engenharia de Software -- INF01127 \\[2mm]
+{\Large Sprint 2 -- Modelagem e Arquitetura}\\[20mm]
+
+\textbf{Thomas Henrique Schmitz -- 00588622}\\
+\textbf{Eduardo Henrique Drumm Menezes -- 00588224}\\
+\textbf{Arthur Dohnert -- 00587540}\\[5mm]
+\textbf{Docente: Leticia Machado}\\[1cm]
+Universidade Federal do Rio Grande do Sul\\
+Turma B \\
+Instituto de Informática\\[1cm]
+
+\vfill
+\textbf{Porto Alegre \\ 2026}\\
+\end{center}
+\end{titlepage}
+
+%************************************TABLE OF CONTENTS**************************************%
+\newpage
+\tableofcontents
+\newpage
+
+%===============================================================================
+\section{Introdução}
+
+Este documento apresenta os artefatos de modelagem e arquitetura produzidos na Sprint~2 do trabalho prático da disciplina INF01127 -- Engenharia de Software. Os artefatos aqui descritos complementam e aprofundam os resultados obtidos na Sprint~1 (Concepção), que estabeleceu o escopo do produto por meio de \textit{desk research}, benchmarking, requisitos funcionais (RF01--RF14) e não funcionais (RNF01--RNF06), além dos diagramas de casos de uso (UC01--UC12) e suas especificações.
+
+A Sprint~2 foca nos artefatos de modelagem UML restantes -- diagrama de classes, diagramas de sequência, diagramas de atividades e diagrama de pacotes -- e na definição da arquitetura do sistema. Todos os novos diagramas foram elaborados em PlantUML, mantendo a consistência visual e terminológica com os diagramas produzidos na sprint anterior.
+
+%===============================================================================
+\section{Diagrama de Classes}
+
+O diagrama de classes (Figura~\ref{fig:classes}) representa o modelo de domínio da plataforma, capturando as entidades principais, seus atributos, métodos e os relacionamentos entre elas. O modelo cobre todos os casos de uso UC01--UC12 levantados na Sprint~1.
+
+\subsection{Visão Geral do Modelo}
+
+A hierarquia central parte da classe abstrata \textbf{Usuario}, que concentra os atributos e comportamentos comuns a todos os usuários da plataforma (nome, e-mail, telefone, autenticação). Dela derivam duas subclasses concretas:
+
+\begin{itemize}
+    \item \textbf{Senior:} usuário principal da plataforma. Possui preferências de acessibilidade e acessa funcionalidades como calendário de atividades, mensagens, jogos, aulas gravadas e tutoriais.
+    \item \textbf{Tutor:} mediador comunitário. Além das funcionalidades básicas de \textit{Senior}, é responsável por cadastrar membros, criar e gerenciar atividades, comunicar atualizações e disponibilizar sessões de jogo ao vivo.
+\end{itemize}
+
+As demais entidades do domínio são:
+
+\begin{itemize}
+    \item \textbf{Atividade:} representa uma atividade agendada pelo tutor (cognitiva, física, social ou jogo ao vivo). Possui status que evolui de \texttt{AGENDADA} para \texttt{EM\_ANDAMENTO}, \texttt{ENCERRADA} ou \texttt{CANCELADA}.
+    \item \textbf{Participacao:} associação entre \textit{Senior} e \textit{Atividade}, registrando presença (completa ou parcial) e data de participação.
+    \item \textbf{Mensagem:} representa uma mensagem de texto, áudio ou vídeo trocada entre usuários.
+    \item \textbf{Notificacao:} alerta enviado pelo sistema a um usuário, podendo ser lembrete, comunicado, cancelamento ou aviso de nova mensagem.
+    \item \textbf{Jogo:} jogo cognitivo disponibilizado na plataforma, podendo ser \textit{offline} individual ou ao vivo (bingo com link de sessão externa).
+    \item \textbf{AulaGravada:} vídeo de atividade física armazenado na plataforma para acesso assíncrono.
+    \item \textbf{Tutorial:} guia de ajuda textual ou em vídeo para apoio ao uso da plataforma.
+    \item \textbf{SistemaNotificacoes} $\langle\langle$\textit{service}$\rangle\rangle$: serviço responsável por verificar o calendário de atividades e disparar lembretes e comunicados automaticamente.
+\end{itemize}
+
+Cinco enumerações complementam o modelo: \texttt{TipoAtividade}, \texttt{StatusAtividade}, \texttt{TipoMensagem}, \texttt{TipoNotificacao} e \texttt{TipoJogo}.
+
+\clearpage
+\begin{figure}[H]
+\centering
+{\Large\textbf{Diagrama de Classes -- Modelo de Domínio da Plataforma}}\\[0.5em]
+\includegraphics[width=\textwidth,height=0.88\textheight,keepaspectratio]{images/diagrama_classes.png}
+\caption{Diagrama de Classes -- Modelo de Domínio da Plataforma}
+\label{fig:classes}
+\end{figure}
+\clearpage
+
+%===============================================================================
+\section{Diagramas de Sequência}
+
+Os diagramas de sequência detalham a interação entre atores e componentes do sistema ao longo do tempo para cenários específicos. Foram elaborados três diagramas cobrindo os casos de uso de maior relevância para o MVP.
+
+Os participantes dos diagramas refletem a arquitetura em camadas definida na Seção~\ref{sec:arquitetura}: \textbf{App} (React Native), \textbf{Controllers} (camada de entrada da API), \textbf{Services} (regras de negócio), \textbf{Repositories} (acesso a dados) e \textbf{PostgreSQL} (banco de dados).
+
+\subsection{UC01 -- Realizar Login}
+
+O diagrama da Figura~\ref{fig:seq_login} ilustra o fluxo de autenticação (RF12). O usuário informa suas credenciais; o \textit{AuthService} valida a senha por comparação de \textit{hash} e retorna um token JWT em caso de sucesso. Em caso de falha, o sistema exibe mensagem de erro clara (RNF02) e oferece recuperação de senha por e-mail ou SMS (RNF04). O fluxo alternativo de autenticação biométrica (impressão digital ou reconhecimento facial) demonstra como o requisito RF01 -- interface simplificada -- é atendido na etapa de acesso.
+
+\clearpage
+\begin{figure}[H]
+\centering
+{\Large\textbf{Diagrama de Sequência -- UC01: Realizar Login}}\\[0.5em]
+\includegraphics[width=\textwidth,height=0.88\textheight,keepaspectratio]{images/diagrama_sequencia_login.png}
+\caption{Diagrama de Sequência -- UC01: Realizar Login}
+\label{fig:seq_login}
+\end{figure}
+\clearpage
+
+\subsection{UC08 -- Criar/Agendar Atividade}
+
+O diagrama da Figura~\ref{fig:seq_criar} detalha o processo de criação de atividade pelo tutor (RF02). Após validação dos dados, o \textit{AtividadeService} persiste a atividade e delega ao \textit{NotificacaoService} o envio de lembretes (\textit{push notifications}) a todos os destinatários via \textit{SistemaNotificacoes} (RF04, RF05). O fluxo alternativo trata o caso de conflito de horário com atividade existente, além da edição de atividade já criada com renotificação dos participantes (UC10).
+
+\clearpage
+\begin{figure}[H]
+\centering
+{\Large\textbf{Diagrama de Sequência -- UC08: Criar/Agendar Atividade}}\\[0.5em]
+\includegraphics[width=\textwidth,height=2\textheight,keepaspectratio]{images/diagrama_sequencia_criar_atividade.png}
+\caption{Diagrama de Sequência -- UC08: Criar/Agendar Atividade}
+\label{fig:seq_criar}
+\end{figure}
+\clearpage
+
+\subsection{UC04 -- Enviar Mensagem}
+
+O diagrama da Figura~\ref{fig:seq_msg} modela a troca de mensagens entre membros da comunidade (RF06, RF09). A mensagem é salva no banco de dados e entregue em tempo real ao destinatário via \textit{WebSocket} (Socket.io). Quando o destinatário está \textit{offline}, a mensagem é armazenada como notificação pendente e entregue no próximo acesso à plataforma. O fluxo alternativo cobre o envio de mensagem de voz (áudio), que segue o mesmo fluxo com \texttt{tipo: AUDIO}.
+
+\clearpage
+\begin{figure}[H]
+\centering
+{\Large\textbf{Diagrama de Sequência -- UC04: Enviar Mensagem}}\\[0.5em]
+\includegraphics[width=\textwidth,height=0.88\textheight,keepaspectratio]{images/diagrama_sequencia_enviar_mensagem.png}
+\caption{Diagrama de Sequência -- UC04: Enviar Mensagem}
+\label{fig:seq_msg}
+\end{figure}
+\clearpage
+
+%===============================================================================
+\section{Diagramas de Atividades}
+
+Os diagramas de atividades modelam os fluxos de trabalho dos casos de uso, com ênfase em pontos de decisão e ramificações. Foram elaborados dois diagramas utilizando \textit{swimlanes} para distinguir as responsabilidades do ator e do sistema.
+
+\subsection{UC03 -- Participar de Atividade \textit{Online}}
+
+O diagrama da Figura~\ref{fig:atv_participar} representa o fluxo completo pelo qual o sênior acessa e participa de uma atividade agendada (RF03, RF11). O diagrama cobre os seguintes pontos de decisão:
+
+\begin{enumerate}
+    \item \textbf{Existência de atividades:} caso nenhuma esteja programada, o sistema exibe uma mensagem informativa.
+    \item \textbf{Status da atividade:} caso esteja em andamento ou em breve, o sênior pode entrar; caso ainda não tenha iniciado, o sistema exibe contagem regressiva; caso encerrada, exibe informação histórica.
+    \item \textbf{Disponibilidade de conexão:} sem internet, o sistema orienta o usuário e bloqueia o acesso.
+    \item \textbf{Permanência até o fim:} o sistema distingue presença completa de presença parcial no histórico do tutor (UC07).
+\end{enumerate}
+
+\clearpage
+\begin{landscape}
+\begin{figure}[H]
+\centering
+{\Large\textbf{Diagrama de Atividades -- UC03: Participar de Atividade Online}}\\[0.5em]
+\includegraphics[width=\linewidth,height=0.88\textheight,keepaspectratio]{images/diagrama_atividades_participar.png}
+\caption{Diagrama de Atividades -- UC03: Participar de Atividade Online}
+\label{fig:atv_participar}
+\end{figure}
+\end{landscape}
+\clearpage
+
+\subsection{UC09 -- Cadastrar Membro}
+
+O diagrama da Figura~\ref{fig:atv_cadastro} representa o processo de cadastro de um novo membro pelo tutor (RF10). O fluxo contempla a validação de formato dos dados, a verificação de duplicidade (e-mail ou telefone já cadastrado) e o tratamento de falha no envio das credenciais de acesso. A separação em \textit{swimlanes} destaca quais etapas dependem de ação do tutor e quais são automatizadas pelo sistema.
+
+\clearpage
+\begin{figure}[H]
+\centering
+{\Large\textbf{Diagrama de Atividades -- UC09: Cadastrar Membro}}\\[0.5em]
+\includegraphics[width=\textwidth,height=0.88\textheight,keepaspectratio]{images/diagrama_atividades_cadastrar_membro.png}
+\caption{Diagrama de Atividades -- UC09: Cadastrar Membro}
+\label{fig:atv_cadastro}
+\end{figure}
+\clearpage
+
+%===============================================================================
+\section{Diagrama de Pacotes}
+
+O diagrama de pacotes (Figura~\ref{fig:pacotes}) apresenta a organização modular do sistema, evidenciando as dependências entre as camadas da aplicação. O sistema está estruturado em quatro camadas principais:
+
+\begin{enumerate}
+    \item \textbf{App Mobile (React Native):} interface do usuário para iOS e Android. Dividido em Módulo Sênior (telas de calendário, atividade, mensagens, jogos, aulas e tutoriais), Módulo Tutor (telas de gestão de atividades, cadastro de membros, participantes e comunicados), Componentes Compartilhados (calendário, \textit{video player}, chat e notificação) e Serviços Cliente (autenticação, API, WebSocket e armazenamento local).
+
+    \item \textbf{Backend API (Node.js / Express):} lógica de negócio organizada em \textit{Controllers} (tratamento de requisições HTTP), \textit{Services} (regras de negócio), \textit{Domain} (entidades do modelo) e \textit{Repositories} (acesso ao banco de dados via ORM Prisma).
+
+    \item \textbf{Banco de Dados (PostgreSQL):} armazena todas as entidades do domínio em tabelas relacionais. Os dados pessoais são armazenados criptografados em conformidade com a LGPD (RNF04).
+
+    \item \textbf{Serviços Externos:} integrações com Firebase~FCM (notificações \textit{push}), Cloudflare~Stream (\textit{streaming} de vídeo), SMTP/SMS~Gateway (envio de credenciais) e WebSocket~Server/Socket.io (comunicação em tempo real).
+\end{enumerate}
+
+\clearpage
+\newgeometry{paper=a4paper,landscape,inner=2.5cm,outer=2.5cm,bindingoffset=.5cm,top=2cm,bottom=2cm}
+\begin{figure}[H]
+\centering
+{\Large\textbf{Diagrama de Pacotes -- Organização Modular do Sistema}}\\[0.5em]
+\includegraphics[width=\textwidth,height=0.88\textheight,keepaspectratio]{images/diagrama_pacotes.png}
+\caption{Diagrama de Pacotes -- Organização Modular do Sistema}
+\label{fig:pacotes}
+\end{figure}
+\restoregeometry
+\clearpage
+
+%===============================================================================
+\section{Arquitetura do Sistema}
+\label{sec:arquitetura}
+
+\subsection{Visão Geral}
+
+A arquitetura proposta para a plataforma adota o padrão em três camadas (\textit{three-tier architecture}): \textbf{cliente} (app móvel), \textbf{servidor de aplicação} (API REST + WebSocket) e \textbf{servidor de dados} (banco de dados relacional), complementados por serviços externos de nuvem. Toda comunicação entre cliente e servidor utiliza HTTPS ou WSS (WebSocket Secure), garantindo confidencialidade e integridade (RNF04).
+
+O diagrama de arquitetura é apresentado na Figura~\ref{fig:arquitetura}.
+
+\clearpage
+\begin{figure}[H]
+\centering
+{\Large\textbf{Diagrama de Arquitetura do Sistema}}\\[0.5em]
+\includegraphics[width=\textwidth,height=0.88\textheight,keepaspectratio]{images/diagrama_arquitetura.png}
+\caption{Diagrama de Arquitetura do Sistema}
+\label{fig:arquitetura}
+\end{figure}
+\clearpage
+
+\subsection{Decisões Tecnológicas}
+
+A Tabela~\ref{tab:tech} apresenta as principais decisões tecnológicas e suas justificativas em relação aos requisitos não funcionais e às restrições do projeto.
+
+\vspace{0.3cm}
+\small
+\begin{longtable}{@{}P{3.2cm}P{3.2cm}P{7cm}@{}}
+\caption{Decisões tecnológicas e justificativas}
+\label{tab:tech}\\
+\toprule
+\textbf{Componente} & \textbf{Tecnologia} & \textbf{Justificativa} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Componente} & \textbf{Tecnologia} & \textbf{Justificativa} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+
+App Mobile
+    & React Native \cite{reactnative}
+    & Permite desenvolvimento único para iOS e Android, reduzindo esforço de implementação. Suporta fontes ampliadas, alto contraste e acessibilidade nativa via \textit{Accessibility API} (RNF01, RNF05). \\
+\addlinespace
+
+Backend API
+    & Node.js + Express \cite{nodejs}
+    & Alta capacidade de atender múltiplas requisições concorrentes (I/O assíncrono), adequado para o volume esperado de usuários e para o \textit{streaming} de eventos via WebSocket. Ecossistema maduro para APIs RESTful. \\
+\addlinespace
+
+ORM
+    & Prisma
+    & Abstrai o acesso ao banco de dados com tipagem estática, reduzindo riscos de injeção SQL e facilitando migrações de esquema. \\
+\addlinespace
+
+Banco de Dados
+    & PostgreSQL
+    & Banco relacional robusto, suporte a criptografia em repouso e conformidade com boas práticas de proteção de dados (RNF04). Escalabilidade horizontal via \textit{read replicas}. \\
+\addlinespace
+
+Autenticação
+    & JWT + HTTPS/TLS 1.3
+    & Autenticação \textit{stateless} com tokens de curta duração; comunicação sempre criptografada; suporte a recuperação de senha por e-mail/SMS (RNF04). \\
+\addlinespace
+
+Notificações \textit{Push}
+    & Firebase Cloud Messaging \cite{firebase}
+    & Entrega confiável de notificações \textit{push} em Android e iOS com suporte a mensagens armazenadas para dispositivos \textit{offline} (RF04, RF05). \\
+\addlinespace
+
+Comunicação em Tempo Real
+    & Socket.io (WebSocket)
+    & Viabiliza entrega imediata de mensagens (UC04) e atualizações de estado de atividades ao vivo, com fallback automático para \textit{long-polling} em redes instáveis (RNF03). \\
+\addlinespace
+
+\textit{Streaming} de Vídeo
+    & Cloudflare Stream (HLS)
+    & \textit{Streaming} adaptativo (HLS) para vídeos de aulas gravadas (UC12). Inicia em até 5~s em conexão 4G (RNF03) e reduz carga no servidor próprio. \\
+
+\end{longtable}
+\normalsize
+
+\subsection{Fluxo de Autenticação e Segurança}
+
+Todas as rotas da API REST estão protegidas por um \textit{middleware} JWT, exceto \texttt{POST /auth/login} e \texttt{POST /auth/recuperar}. O token JWT é gerado com validade de 8~horas, renovável via \textit{refresh token} armazenado com segurança no dispositivo (\textit{Secure Storage}). Dados pessoais são armazenados com criptografia AES-256 em repouso e os backups do banco de dados são criptografados, em conformidade com a LGPD \cite{wcag21}.
+
+\subsection{Escalabilidade e Disponibilidade}
+
+A camada de backend pode ser implantada em múltiplas instâncias atrás de um balanceador de carga, garantindo disponibilidade mínima de 99,5\% (RNF06). O banco de dados PostgreSQL pode ser configurado com réplicas de leitura para suportar crescimento da base de usuários. O \textit{WebSocket Server} (Socket.io) utiliza adaptador Redis para sincronização de eventos entre instâncias horizontais.
+
+\newpage
+
+%===============================================================================
+\bibliography{referencias}
+
+\end{document}

@@ -1,0 +1,80 @@
+@startuml diagrama_tutor
+
+' ============================================================
+' Diagrama de Casos de Uso – Ator: Tutor
+' Plataforma Digital para Adultos 65+
+' INF01127 - Engenharia de Software - UFRGS
+' ============================================================
+
+left to right direction
+
+skinparam defaultFontSize 18
+skinparam defaultFontName Arial
+skinparam dpi 150
+
+skinparam usecase {
+    BackgroundColor #FEF9E7
+    BorderColor #D4AC0D
+    FontSize 17
+}
+
+skinparam actor {
+    BorderColor #7D6608
+    FontColor #7D6608
+    FontSize 18
+}
+
+skinparam rectangle {
+    BorderColor #2C3E50
+    BorderThickness 2
+    FontStyle bold
+    FontSize 18
+}
+
+skinparam ArrowColor #2C3E50
+skinparam ArrowFontSize 15
+
+' ─── Atores ───────────────────────────────────────────────
+actor "Tutor" as tutor
+actor "Sistema de\nNotificações\n<<system>>" as notif
+
+' ─── Limite do sistema ────────────────────────────────────
+rectangle "Plataforma Digital para Adultos 65+ – Visão do Tutor" {
+
+    usecase "UC01\nRealizar Login" as UC01
+
+    usecase "UC08\nCriar/Agendar\nAtividade" as UC08
+    usecase "UC07\nGerenciar\nParticipantes" as UC07
+    usecase "UC10\nComunicar\nAtualização" as UC10
+
+    usecase "UC09\nCadastrar Membro" as UC09
+
+    usecase "UC05\nEnviar Lembrete\n(Notificação)" as UC05
+}
+
+' ─── Associações diretas: Tutor ───────────────────────────
+tutor --> UC01
+tutor --> UC08
+tutor --> UC07
+tutor --> UC09
+tutor --> UC10
+
+' ─── Associações: Sistema de Notificações ─────────────────
+notif --> UC05
+
+' ─── include (azul): inclusão obrigatória ─────────────────
+UC07 .[#1A5276,dashed,thickness=2].> UC08 : <color:#1A5276><<include>></color>
+
+' ─── include (azul): todos os UCs do tutor requerem autenticação via UC01 ───
+UC08 .[#1A5276,dashed,thickness=2].> UC01 : <color:#1A5276><<include>></color>
+UC07 .[#1A5276,dashed,thickness=2].> UC01 : <color:#1A5276><<include>></color>
+UC09 .[#1A5276,dashed,thickness=2].> UC01 : <color:#1A5276><<include>></color>
+UC10 .[#1A5276,dashed,thickness=2].> UC01 : <color:#1A5276><<include>></color>
+
+' ─── extend (laranja): extensão opcional ──────────────────
+UC10 .[#E67E22,dashed,thickness=2].> UC08 : <color:#E67E22><<extend>></color>
+
+' UC05 estende UC08: enviar lembrete é opcional ao criar atividade
+UC05 .[#E67E22,dashed,thickness=2].> UC08 : <color:#E67E22><<extend>></color>
+
+@enduml

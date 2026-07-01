@@ -1,0 +1,67 @@
+@startuml diagrama_pacotes
+
+' ============================================================
+' Diagrama de Pacotes
+' Plataforma Digital para Adultos 65+
+' INF01127 - Engenharia de Software - UFRGS
+' ============================================================
+
+top to bottom direction
+
+skinparam defaultFontSize 26
+skinparam defaultFontName Arial
+skinparam dpi 200
+skinparam padding 14
+skinparam nodesep 55
+skinparam ranksep 75
+
+skinparam package {
+    BackgroundColor #EAF4FB
+    BorderColor #2980B9
+    FontSize 25
+    FontStyle bold
+    Padding 18
+}
+
+skinparam ArrowColor #2C3E50
+skinparam ArrowThickness 2
+skinparam ArrowFontSize 23
+
+' ─── Camada 1: Interface Web ───────────────────────────────
+package "Interface Web (Python / Streamlit)" as frontend #EAF4FB {
+    package "Páginas Sênior" #DDEEFF
+    package "Páginas Tutor" #DDEEFF
+    package "Componentes Compartilhados" #DDEEFF
+    package "Gerenciamento de Sessão" #DDEEFF
+
+    "Páginas Sênior"              -[hidden]right-> "Páginas Tutor"
+    "Componentes Compartilhados"  -[hidden]right-> "Gerenciamento de Sessão"
+    "Páginas Sênior"              -[hidden]down->  "Componentes Compartilhados"
+    "Páginas Tutor"               -[hidden]down->  "Gerenciamento de Sessão"
+}
+
+' ─── Camada 2: Serviços Python ─────────────────────────────
+package "Camada de Serviços (Python)" as services #D5F5E3 {
+    package "Serviços de Domínio" #C3EFD5
+    package "Repositórios" #C3EFD5
+    package "Modelos" #C3EFD5
+    package "Utilitários" #C3EFD5
+
+    "Serviços de Domínio" -[hidden]right-> "Repositórios"
+    "Modelos"             -[hidden]right-> "Utilitários"
+    "Serviços de Domínio" -[hidden]down->  "Modelos"
+    "Repositórios"        -[hidden]down->  "Utilitários"
+}
+
+' ─── Camada 3: Dados e Serviços Externos ───────────────────
+package "Banco de Dados (PostgreSQL)" #FEF9E7
+package "Serviços Externos" #FDEDEC
+
+"Banco de Dados (PostgreSQL)" -[hidden]right-> "Serviços Externos"
+
+' ─── Dependências verticais forçadas entre camadas ─────────
+frontend  -down..> services                        : chamadas Python
+services  -down..> "Banco de Dados (PostgreSQL)"   : SQLAlchemy / psycopg2
+services  -down..> "Serviços Externos"             : e-mail · streaming\nnotificações · mídia
+
+@enduml

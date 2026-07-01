@@ -1,0 +1,367 @@
+\documentclass[a4paper, 12pt, english]{article}
+
+\usepackage[portuges]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{longtable}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{indentfirst}
+\usepackage{textcomp}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{tabularx}
+\usepackage[obeyspaces]{url}
+\usepackage[colorlinks,linkcolor=black,urlcolor=blue,bookmarks=false,hypertexnames=true]{hyperref}
+\usepackage{geometry}
+\geometry{
+	paper=a4paper,
+	inner=2.5cm,
+	outer=2.5cm,
+	bindingoffset=.5cm,
+	top=2cm,
+	bottom=2cm,
+}
+
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\graphicspath{{../../sprint02/relatorio/images/}}
+
+\begin{document}
+
+%************************************TITLE PAGE**************************************%
+\begin{titlepage}
+\begin{center}
+
+\includegraphics[scale=0.18]{logo_ufrgs.png}\\[1cm]
+\vspace{20pt}
+\textbf{}\\[1.5cm]
+
+{\Huge \textbf{Plataforma Digital para Adultos 65+}}\\[1.5cm]
+Engenharia de Software -- INF01127 \\[2mm]
+{\Large Sprint 3 -- Jornadas por Persona}\\[20mm]
+
+\textbf{Thomas Henrique Schmitz -- 00588622}\\
+\textbf{Eduardo Drumm Menezes -- 00588224}\\
+\textbf{Arthur Dohnert -- 00587540}\\[5mm]
+\textbf{Docente: Leticia Machado}\\[1cm]
+Universidade Federal do Rio Grande do Sul\\
+Turma B \\
+Instituto de Informática\\[1cm]
+
+\vfill
+\textbf{Porto Alegre \\ 2026}\\
+\end{center}
+\end{titlepage}
+
+%************************************TABLE OF CONTENTS**************************************%
+\newpage
+\tableofcontents
+\newpage
+
+\section{Introdução}
+
+Este documento consolida \textbf{duas jornadas completas por persona} para a plataforma ConectaSênior, usando como base três fontes do projeto:
+
+\begin{itemize}
+    \item os requisitos funcionais e casos de uso definidos na Sprint 1;
+    \item os fluxos comportamentais refinados na Sprint 2, especialmente UC03, UC07, UC08 e UC09;
+    \item as telas efetivamente implementadas no protótipo de alta fidelidade da Sprint 3.
+\end{itemize}
+
+O objetivo aqui não é redefinir o escopo do produto, e sim \textbf{encadear fluxos ponta a ponta} que demonstrem como cada persona utiliza a plataforma para atingir metas reais. Sempre que um comportamento está visível diretamente no protótipo, ele é descrito como \textbf{evidência de interface}. Quando um comportamento foi especificado nas sprints anteriores, mas no protótipo aparece apenas de forma parcial ou implicitamente, ele é indicado como \textbf{comportamento inferido a partir dos casos de uso}.
+
+O protótipo utiliza \textbf{datas fictícias de demonstração}, como ``sexta-feira, 5 de junho de 2026'' e ``12/06/2026''. As jornadas abaixo preservam essas referências quando elas ajudam a conectar o texto com as telas apresentadas.
+
+\section{Personas Consideradas}
+
+\begin{longtable}{@{}P{2.3cm}P{3.1cm}P{3.9cm}P{3.9cm}@{}}
+\toprule
+\textbf{Persona} & \textbf{Perfil-base} & \textbf{Objetivos principais} & \textbf{Barreiras consideradas no projeto} \\
+\midrule
+\endfirsthead
+
+\toprule
+\textbf{Persona} & \textbf{Perfil-base} & \textbf{Objetivos principais} & \textbf{Barreiras consideradas no projeto} \\
+\midrule
+\endhead
+
+\bottomrule
+\endfoot
+
+\textbf{Sênior} & Maria Aparecida Silva, 72 anos, membro da comunidade, usuária principal do módulo sênior no protótipo. & Participar de atividades, manter contato social, assistir aulas no próprio ritmo e buscar ajuda quando tiver dúvidas. & Baixa familiaridade digital, receio de errar, necessidade de linguagem simples, botões grandes e feedback claro. \\
+\addlinespace
+
+\textbf{Tutor} & Carlos Eduardo Santos, 48 anos, mediador da comunidade, responsável pelo módulo tutor no protótipo. & Organizar atividades, comunicar a comunidade, cadastrar membros e acompanhar a participação. & Necessidade de operar a comunidade com rapidez, evitar conflitos de agenda e manter controle de presença e cadastro. \\
+\end{longtable}
+
+\section{Mapa das Jornadas}
+
+\begin{longtable}{@{}P{1.9cm}P{4.0cm}P{4.2cm}P{2.9cm}@{}}
+\toprule
+\textbf{Persona} & \textbf{Jornada} & \textbf{Objetivo da jornada} & \textbf{Base principal} \\
+\midrule
+\endfirsthead
+
+\toprule
+\textbf{Persona} & \textbf{Jornada} & \textbf{Objetivo da jornada} & \textbf{Base principal} \\
+\midrule
+\endhead
+
+\bottomrule
+\endfoot
+
+Sênior & J1 -- Entrar em uma atividade agendada no horário certo & Sair da tela inicial, localizar a atividade do dia e ingressar com confiança na experiência online. & RF01, RF03, RF04, RF11, RF12; UC01, UC02, UC03, UC05 \\
+\addlinespace
+
+Sênior & J2 -- Buscar orientação e assistir aula gravada com autonomia & Resolver uma dúvida na Central de Ajuda e consumir conteúdo gravado no próprio ritmo. & RF01, RF08, RF12, RF14; UC01, UC06, UC12 \\
+\addlinespace
+
+Tutor & J1 -- Planejar e publicar uma nova atividade para a comunidade & Configurar uma atividade, tratar conflito de horário e disparar o fluxo esperado de comunicação aos membros. & RF02, RF05; UC01, UC08, UC05, UC10 \\
+\addlinespace
+
+Tutor & J2 -- Manter a comunidade operacional por cadastro e presença & Incluir um novo membro e registrar presença na atividade em andamento. & RF07, RF10; UC01, UC07, UC09 \\
+\end{longtable}
+
+\section{Jornadas da Persona Sênior}
+
+\subsection{Jornada 1 -- Entrar em uma atividade agendada no horário certo}
+
+\begin{tabularx}{\textwidth}{@{}P{3.0cm}Y@{}}
+\textbf{Objetivo} & Participar da próxima atividade sem depender de intermediação presencial. \\
+\textbf{Requisitos relacionados} & RF01, RF03, RF04, RF11, RF12. \\
+\textbf{Casos de uso relacionados} & UC01 -- Realizar Login; UC02 -- Visualizar Calendário de Atividades; UC03 -- Participar de Atividade Online; UC05 -- Receber/Enviar Lembrete. \\
+\textbf{Pré-condições} & Sênior autenticado, atividade previamente criada por um tutor e notificações disponíveis no dispositivo ou no histórico interno. \\
+\end{tabularx}
+
+\vspace{0.4cm}
+
+\begin{longtable}{@{}P{1.1cm}P{3.4cm}P{4.8cm}P{3.5cm}@{}}
+\toprule
+\textbf{Passo} & \textbf{Ação da persona} & \textbf{Resposta esperada do sistema} & \textbf{Evidência no protótipo} \\
+\midrule
+\endfirsthead
+
+\toprule
+\textbf{Passo} & \textbf{Ação da persona} & \textbf{Resposta esperada do sistema} & \textbf{Evidência no protótipo} \\
+\midrule
+\endhead
+
+\bottomrule
+\endfoot
+
+1 & A sênior realiza login com poucos passos. & O sistema valida as credenciais e abre a tela inicial personalizada. & A tela de login do protótipo aceita e-mail/telefone e senha (com acesso rápido por perfil) e a tela inicial sênior mostra saudação personalizada para ``Maria''. \\
+\addlinespace
+
+2 & Na tela inicial, a sênior identifica a próxima atividade. & O sistema destaca a atividade mais próxima, com nome, horário e contagem regressiva. & Cartão ``PRÓXIMA ATIVIDADE'' com ``Yoga com Professora Ana'', ``Hoje às 10h'' e ``Em 2 horas''. \\
+\addlinespace
+
+3 & A sênior decide aprofundar as informações antes de entrar. & O sistema permite navegar para o calendário ou diretamente para os detalhes da atividade. & Existem botões de acesso para ``Atividades'' e um CTA ``Entrar'' no destaque inicial. \\
+\addlinespace
+
+4 & No calendário, a sênior escolhe o dia ativo e seleciona a atividade desejada. & O sistema exibe os eventos do dia e, se não houver atividade, informa isso de forma clara. & A tela ``Atividades'' indica os dias com atividades (sexta e sábado) e mostra a mensagem ``Nenhuma atividade neste dia'' quando o dia não possui eventos. \\
+\addlinespace
+
+5 & A sênior abre a tela de detalhes da atividade. & O sistema apresenta tipo, data, hora, duração, descrição, quantidade de participantes e o estado da atividade. & A tela ``Yoga com Professora Ana'' mostra badge de tipo, ícones de data/hora/duração, texto descritivo, total de participantes e o bloco ``Começa em 1h 30min''. \\
+\addlinespace
+
+6 & A sênior mantém o lembrete ativado para não perder o horário. & O sistema registra a preferência de lembrete e reforça visualmente que a atividade está prestes a iniciar. & O componente ``Receber lembrete'' aparece com chave ligada e destaque visual. \\
+\addlinespace
+
+7 & Quando estiver pronta, a sênior toca em ``Entrar na Atividade''. & O sistema conduz a usuária para o ambiente da experiência online. & No protótipo, o botão ``Entrar na Atividade'' exibe a confirmação de ingresso (``Você entrou na atividade!''). \textbf{Inferência alinhada ao UC03:} na implementação final, esse ponto corresponde a entrar na sala virtual, vídeo ou atividade ao vivo. \\
+\addlinespace
+
+8 & Ao concluir a participação, a sênior encerra a experiência. & O sistema registra a presença e deixa esse dado disponível para o tutor. & O registro de presença não é exibido explicitamente na tela, mas está previsto nas pós-condições de UC03 e no controle operacional de UC07. \\
+\end{longtable}
+
+\textbf{Resultado da jornada.} A sênior consegue localizar rapidamente a atividade do dia, confirmar que está no horário certo e entrar na experiência com feedback suficiente para reduzir insegurança.
+
+\textbf{Variações relevantes previstas nas sprints.}
+\begin{itemize}
+    \item Se a atividade ainda não iniciou, o sistema mostra contagem regressiva em vez de liberar a entrada imediata.
+    \item Se o dispositivo estiver \textit{offline}, o lembrete pode ser entregue depois, via histórico interno ou quando houver reconexão.
+    \item Se a sênior sair antes do fim, a Sprint 1 e a Sprint 2 preveem registro de participação parcial.
+\end{itemize}
+
+\subsection{Jornada 2 -- Buscar orientação e assistir aula gravada com autonomia}
+
+\begin{tabularx}{\textwidth}{@{}P{3.0cm}Y@{}}
+\textbf{Objetivo} & Superar uma dúvida de uso e consumir conteúdo gravado sem depender do tutor em tempo real. \\
+\textbf{Requisitos relacionados} & RF01, RF08, RF12, RF14. \\
+\textbf{Casos de uso relacionados} & UC01 -- Realizar Login; UC06 -- Acessar Tutoriais de Ajuda; UC12 -- Assistir Aula Gravada. \\
+\textbf{Pré-condições} & Sênior autenticado e biblioteca de aulas/tutoriais disponível. \\
+\end{tabularx}
+
+\vspace{0.4cm}
+
+\begin{longtable}{@{}P{1.1cm}P{3.4cm}P{4.8cm}P{3.5cm}@{}}
+\toprule
+\textbf{Passo} & \textbf{Ação da persona} & \textbf{Resposta esperada do sistema} & \textbf{Evidência no protótipo} \\
+\midrule
+\endfirsthead
+
+\toprule
+\textbf{Passo} & \textbf{Ação da persona} & \textbf{Resposta esperada do sistema} & \textbf{Evidência no protótipo} \\
+\midrule
+\endhead
+
+\bottomrule
+\endfoot
+
+1 & A sênior acessa a tela inicial e percebe que precisa de orientação antes de usar uma funcionalidade. & O sistema oferece um ponto de ajuda sempre visível e com rótulo textual. & Na home sênior há um botão destacado ``Central de Ajuda''. \\
+\addlinespace
+
+2 & A sênior entra na Central de Ajuda. & O sistema apresenta tutoriais organizados por tema e com linguagem simples. & A tela ``Central de Ajuda'' lista tutoriais como ``Como assistir uma aula'' e ``Como enviar uma mensagem''. \\
+\addlinespace
+
+3 & A sênior escolhe o tutorial relacionado a aulas gravadas. & O sistema expande um passo a passo numerado, direto e legível. & O tutorial ``Como assistir uma aula'' usa passos numerados com botões grandes e texto objetivo. \\
+\addlinespace
+
+4 & Depois de entender o procedimento, a sênior volta e entra em ``Aulas''. & O sistema abre a biblioteca de aulas gravadas com filtros por categoria. & A tela ``Aulas Gravadas'' possui filtros ``Todas'', ``Alongamento'', ``Yoga'' e ``Dança''. \\
+\addlinespace
+
+5 & A sênior escolhe uma aula adequada ao seu interesse, por exemplo ``Yoga para Iniciantes''. & O sistema exibe cartões com título, instrutor, duração e ação principal de assistir. & Os cards mostram duração, nome da aula, instrutor e botão ``Assistir''. \\
+\addlinespace
+
+6 & A sênior toca em ``Assistir''. & O sistema abre um player simples, com poucos controles e foco no consumo do conteúdo. & A tela do player mostra progresso, botão central de play/pause e controles de voltar/avançar 10 segundos. \\
+\addlinespace
+
+7 & A sênior acompanha a aula no próprio ritmo, pausando ou retomando quando necessário. & O sistema preserva a compreensão da interface e oferece comandos explícitos. & O player usa ícones grandes, estado visual de reprodução e informação de duração. \\
+\addlinespace
+
+8 & Ao terminar, a sênior retorna para a lista de aulas. & O sistema encerra a reprodução e mantém a sênior dentro da seção de conteúdo gravado. & O protótipo oferece o comando ``Voltar''. \textbf{Inferência alinhada ao UC12:} o produto final deve atualizar o histórico de visualização da usuária. \\
+\end{longtable}
+
+\textbf{Resultado da jornada.} A sênior consegue aprender a usar a funcionalidade e, na sequência, consumir conteúdo gravado com autonomia e baixo risco de erro.
+
+\textbf{Variações relevantes previstas nas sprints.}
+\begin{itemize}
+    \item Se o vídeo do tutorial falhar, UC06 prevê versão textual de apoio.
+    \item Se não houver tutoriais disponíveis, o sistema deve mostrar contato de suporte do tutor.
+    \item O histórico de visualização da aula é uma pós-condição definida em UC12, ainda que não esteja explicitamente renderizada na demo.
+\end{itemize}
+
+\section{Jornadas da Persona Tutor}
+
+\subsection{Jornada 1 -- Planejar e publicar uma nova atividade para a comunidade}
+
+\begin{tabularx}{\textwidth}{@{}P{3.0cm}Y@{}}
+\textbf{Objetivo} & Criar uma atividade nova, evitar choque de agenda e disponibilizá-la para os membros corretos. \\
+\textbf{Requisitos relacionados} & RF02, RF05. \\
+\textbf{Casos de uso relacionados} & UC01 -- Realizar Login; UC08 -- Criar/Agendar Atividade; UC05 -- Receber/Enviar Lembrete; UC10 -- Comunicar Atualização. \\
+\textbf{Pré-condições} & Tutor autenticado e comunidade com membros ativos. \\
+\end{tabularx}
+
+\vspace{0.4cm}
+
+\begin{longtable}{@{}P{1.1cm}P{3.4cm}P{4.8cm}P{3.5cm}@{}}
+\toprule
+\textbf{Passo} & \textbf{Ação da persona} & \textbf{Resposta esperada do sistema} & \textbf{Evidência no protótipo} \\
+\midrule
+\endfirsthead
+
+\toprule
+\textbf{Passo} & \textbf{Ação da persona} & \textbf{Resposta esperada do sistema} & \textbf{Evidência no protótipo} \\
+\midrule
+\endhead
+
+\bottomrule
+\endfoot
+
+1 & O tutor realiza login e acessa sua visão inicial. & O sistema exibe um painel resumido da comunidade com atalhos operacionais. & A home tutor mostra cartões de estatística, atalhos para ``Criar Atividade'', ``Membros'', ``Comunicados'' e ``Agenda''. \\
+\addlinespace
+
+2 & O tutor entra em ``Criar Atividade''. & O sistema abre o formulário completo da nova atividade. & A tela ``Nova Atividade'' contém campos de título, tipo, data, horário, duração, descrição e seleção de membros. \\
+\addlinespace
+
+3 & Antes de concluir, o tutor percebe um conflito de horário. & O sistema alerta o conflito e evita que um agendamento ambíguo passe despercebido. & O protótipo exibe um aviso laranja: ``Já existe uma atividade neste horário: Yoga às 10h''. \\
+\addlinespace
+
+4 & O tutor ajusta o título e define os dados finais da atividade. & O sistema permite configurar tipo, data, horário e duração em poucos passos. & Existem \textit{pills} para tipo e duração, além de seletores visuais para data e horário. \\
+\addlinespace
+
+5 & O tutor decide se a atividade vai para toda a comunidade ou apenas para membros selecionados. & O sistema permite alternar entre ``Todos os membros'' e uma lista manual de destinatários. & A tela possui uma chave de abrangência e, quando desativada, mostra a lista de membros com caixas de seleção. \\
+\addlinespace
+
+6 & O tutor confirma a criação. & O sistema registra a atividade e devolve o tutor ao contexto operacional. & Ao acionar ``Criar Atividade'', o protótipo exibe a confirmação de criação e oferece o retorno ao painel do tutor. \\
+\addlinespace
+
+7 & A comunidade deve ser informada sobre a nova agenda. & O sistema publica a atividade no calendário e dispara lembretes/comunicados aos destinatários. & \textbf{Inferência alinhada a UC08, UC05 e UC10:} a demo não mostra o envio efetivo, mas as sprints anteriores definem notificação automática e registro da atividade no calendário. \\
+\end{longtable}
+
+\textbf{Resultado da jornada.} O tutor consegue transformar uma necessidade da comunidade em um evento agendado, com tratamento de conflito e canal de comunicação associado.
+
+\textbf{Variações relevantes previstas nas sprints.}
+\begin{itemize}
+    \item Se o tutor cancelar antes da confirmação, nenhuma atividade é criada.
+    \item Se a atividade for editada depois, o sistema deve renotificar os participantes afetados.
+    \item O fluxo de lembrete é opcional e depende da política definida para aquela atividade.
+\end{itemize}
+
+\subsection{Jornada 2 -- Manter a comunidade operacional por cadastro e presença}
+
+\begin{tabularx}{\textwidth}{@{}P{3.0cm}Y@{}}
+\textbf{Objetivo} & Incluir um novo membro e manter o controle da presença na atividade acompanhada pelo tutor. \\
+\textbf{Requisitos relacionados} & RF07, RF10. \\
+\textbf{Casos de uso relacionados} & UC01 -- Realizar Login; UC07 -- Gerenciar Participantes; UC09 -- Cadastrar Membro. \\
+\textbf{Pré-condições} & Tutor autenticado; ao menos uma atividade existente; dados mínimos do novo membro disponíveis. \\
+\end{tabularx}
+
+\vspace{0.4cm}
+
+\begin{longtable}{@{}P{1.1cm}P{3.4cm}P{4.8cm}P{3.5cm}@{}}
+\toprule
+\textbf{Passo} & \textbf{Ação da persona} & \textbf{Resposta esperada do sistema} & \textbf{Evidência no protótipo} \\
+\midrule
+\endfirsthead
+
+\toprule
+\textbf{Passo} & \textbf{Ação da persona} & \textbf{Resposta esperada do sistema} & \textbf{Evidência no protótipo} \\
+\midrule
+\endhead
+
+\bottomrule
+\endfoot
+
+1 & O tutor acessa o módulo ``Membros''. & O sistema lista a comunidade atual e deixa o cadastro de novos participantes sempre acessível. & A tela ``Membros da Comunidade'' mostra busca, lista de membros e o botão ``+ Cadastrar novo membro''. \\
+\addlinespace
+
+2 & O tutor inicia o cadastro de um novo membro. & O sistema abre um formulário simples, com escolha entre e-mail e telefone como canal de contato. & A tela ``Cadastrar Membro'' permite preencher nome e alternar entre abas ``E-mail'' e ``Telefone''. \\
+\addlinespace
+
+3 & O tutor informa os dados do novo membro e confirma o cadastro. & O sistema valida os dados, cria a conta e envia credenciais de acesso. & No estado de sucesso, a demo mostra ``foi cadastrado!'' e ``Credenciais enviadas''. \\
+\addlinespace
+
+4 & O tutor conclui o fluxo e retorna ao módulo da comunidade. & O sistema preserva a sensação de encerramento claro da tarefa. & O protótipo oferece um CTA ``Concluir'' após o cadastro bem-sucedido. \\
+\addlinespace
+
+5 & Em seguida, o tutor acessa a operação de presença da atividade em andamento. & O sistema mostra os participantes da atividade, com contagem de confirmados e ausentes. & A tela ``Participantes -- Yoga'' existe no protótipo e exibe totais, filtros e status por pessoa. \\
+\addlinespace
+
+6 & O tutor revisa a lista e marca cada pessoa como presente ou ausente. & O sistema atualiza o estado de presença imediatamente para cada linha. & Cada participante possui um botão alternável ``Presente'' ou ``Ausente''. \\
+\addlinespace
+
+7 & Se necessário, o tutor filtra por ``Todos'', ``Confirmados'' ou ``Ausentes'' e adiciona mais alguém manualmente. & O sistema reduz o esforço operacional e mantém a lista gerenciável durante a atividade. & A tela possui filtros de status e um botão ``Adicionar participante''. \\
+\addlinespace
+
+8 & O tutor salva a presença ao fim da conferência. & O sistema persiste o controle de participação para consulta posterior. & O CTA ``Salvar Presença'' evidencia o fechamento da tarefa. \textbf{Inferência alinhada ao UC07:} o estado salvo deve refletir no histórico da atividade e nos dados consultáveis pelo tutor. \\
+\end{longtable}
+
+\textbf{Resultado da jornada.} O tutor consegue manter a base de membros atualizada e, ao mesmo tempo, sustentar o controle operacional das atividades da comunidade.
+
+\textbf{Observação sobre navegação da demo.} No protótipo Streamlit, a tela de participantes é acessível diretamente pela navegação lateral do tutor (item ``Presença''). O fluxo funcional descrito acima segue a especificação de UC07 produzida nas sprints anteriores.
+
+\section{Conclusão}
+
+As quatro jornadas mostram que o protótipo cobre os fluxos mais importantes para as duas personas centrais do sistema:
+
+\begin{itemize}
+    \item para a persona \textbf{sênior}, a plataforma apoia descoberta de atividades, entrada em experiências online, acesso a ajuda e consumo de conteúdo gravado;
+    \item para a persona \textbf{tutor}, a plataforma apoia criação de atividades, organização da comunidade, cadastro de membros e controle de presença.
+\end{itemize}
+
+Também fica evidente onde a Sprint 3 já apresenta \textbf{evidência visual concreta} e onde a implementação final ainda depende do comportamento formalizado nas Sprints 1 e 2, como persistência de presença, histórico de visualização, disparo real de notificações e navegação completa do módulo de participantes.
+
+\end{document}

@@ -1,0 +1,224 @@
+@startuml diagrama_classes
+
+' ============================================================
+' Diagrama de Classes
+' Plataforma Digital para Adultos 65+
+' INF01127 - Engenharia de Software - UFRGS
+' ============================================================
+
+skinparam defaultFontSize 23
+skinparam defaultFontName Arial
+skinparam dpi 200
+
+skinparam class {
+    BackgroundColor #EAF4FB
+    BorderColor #2980B9
+    HeaderBackgroundColor #2980B9
+    HeaderFontColor #FFFFFF
+    FontSize 22
+    AttributeFontSize 20
+}
+
+skinparam enum {
+    BackgroundColor #FEF9E7
+    BorderColor #D4A017
+    HeaderBackgroundColor #D4A017
+    HeaderFontColor #FFFFFF
+    FontSize 21
+}
+
+skinparam ArrowColor #2C3E50
+skinparam ArrowThickness 1.5
+skinparam stereotypeCBackgroundColor #A9CCE3
+skinparam note {
+    BackgroundColor #FDFEFE
+    BorderColor #2980B9
+    FontSize 20
+}
+
+' ─── Enumerações ───────────────────────────────────────────
+enum TipoAtividade {
+    COGNITIVA
+    FISICA
+    SOCIAL
+    JOGO_AO_VIVO
+}
+
+enum StatusAtividade {
+    AGENDADA
+    EM_ANDAMENTO
+    ENCERRADA
+    CANCELADA
+}
+
+enum TipoMensagem {
+    TEXTO
+    AUDIO
+    VIDEO
+}
+
+enum TipoNotificacao {
+    LEMBRETE
+    COMUNICADO
+    CANCELAMENTO
+    NOVA_MENSAGEM
+}
+
+enum TipoJogo {
+    OFFLINE
+    AO_VIVO
+}
+
+' ─── Hierarquia de Usuários ────────────────────────────────
+abstract class Usuario {
+    - id: int
+    - nome: str
+    - email: str
+    - telefone: str
+    - senha_hash: str
+    - foto_perfil: str
+    - data_cadastro: date
+    - ativo: bool
+    + login(email: str, senha: str): bool
+    + recuperar_senha(contato: str): None
+    + logout(): None
+    + atualizar_perfil(dados: dict): None
+}
+
+class Senior {
+    - preferencias: list[str]
+    + visualizar_calendario(): list[Atividade]
+    + participar_atividade(ativ: Atividade): Participacao
+    + enviar_mensagem(dest: Usuario, conteudo: str): Mensagem
+    + acessar_jogos(): list[Jogo]
+    + assistir_aula(aula: AulaGravada): None
+    + acessar_tutorial(tema: str): Tutorial
+}
+
+class Tutor {
+    - organizacao: str
+    + cadastrar_membro(senior: Senior): None
+    + criar_atividade(titulo: str, tipo: TipoAtividade, data_hora: datetime): Atividade
+    + gerenciar_participantes(ativ: Atividade): list[Participacao]
+    + comunicar_atualizacao(msg: str, dest: list[Senior]): None
+    + disponibilizar_jogo(link: str): Jogo
+}
+
+' ─── Atividades e Participação ─────────────────────────────
+class Atividade {
+    - id: int
+    - titulo: str
+    - descricao: str
+    - tipo: TipoAtividade
+    - data_hora: datetime
+    - duracao: int
+    - status: StatusAtividade
+    - link_externo: str
+    + adicionar_participante(senior: Senior): None
+    + remover_participante(senior: Senior): None
+    + iniciar(): None
+    + encerrar(): None
+    + cancelar(): None
+}
+
+class Participacao {
+    - data_registro: date
+    - presente: bool
+    - parcial: bool
+    + registrar(): None
+    + confirmar_presenca(): None
+}
+
+' ─── Comunicação ───────────────────────────────────────────
+class Mensagem {
+    - id: int
+    - conteudo: str
+    - tipo: TipoMensagem
+    - data_envio: datetime
+    - lida: bool
+    + enviar(): None
+    + marcar_como_lida(): None
+}
+
+class Notificacao {
+    - id: int
+    - titulo: str
+    - conteudo: str
+    - tipo: TipoNotificacao
+    - data_envio: datetime
+    - lida: bool
+    + enviar(): None
+    + marcar_como_lida(): None
+}
+
+' ─── Conteúdos ─────────────────────────────────────────────
+class Jogo {
+    - id: int
+    - nome: str
+    - descricao: str
+    - tipo: TipoJogo
+    - link_sessao: str
+    + iniciar(): None
+    + encerrar(): None
+}
+
+class AulaGravada {
+    - id: int
+    - titulo: str
+    - descricao: str
+    - url_video: str
+    - duracao: int
+    - miniatura: str
+    + reproduzir(): None
+    + pausar(): None
+    + retomar(posicao: int): None
+}
+
+class Tutorial {
+    - id: int
+    - titulo: str
+    - conteudo: str
+    - url_video: str
+    - tema: str
+    + acessar(): None
+}
+
+' ─── Serviço de Notificações ───────────────────────────────
+class SistemaNotificacoes <<service>> {
+    + verificar_agenda(): None
+    + enviar_lembrete(senior: Senior, ativ: Atividade): None
+    + enviar_comunicado(msg: str, dest: list[Usuario]): None
+    + armazenar(notif: Notificacao): None
+}
+
+' ─── Herança ───────────────────────────────────────────────
+Usuario <|-- Senior
+Usuario <|-- Tutor
+
+' ─── Associações ───────────────────────────────────────────
+Tutor "1" --> "0..*" Atividade : cria >
+Tutor "1" --> "0..*" Senior : cadastra >
+
+Participacao "0..*" --> "1" Senior
+Participacao "0..*" --> "1" Atividade
+
+Mensagem "0..*" -left-> "1" Usuario : remetente >
+Mensagem "0..*" --> "1" Usuario : destinatario >
+
+Notificacao "0..*" --> "1" Usuario : destina-se a >
+SistemaNotificacoes ..> Notificacao : <<create>>
+SistemaNotificacoes ..> Atividade : monitora >
+
+Tutor "1" --> "0..*" Jogo : disponibiliza >
+Senior "0..*" --> "0..*" Jogo : acessa >
+Senior "0..*" --> "0..*" AulaGravada : assiste >
+Senior "0..*" --> "0..*" Tutorial : consulta >
+
+' ─── Dependências de enum ──────────────────────────────────
+Atividade ..> TipoAtividade
+Atividade ..> StatusAtividade
+Mensagem ..> TipoMensagem
+Notificacao ..> TipoNotificacao
+Jogo ..> TipoJogo
+
+@enduml

@@ -1,0 +1,108 @@
+@startuml diagrama_atividades_participar
+
+' ============================================================
+' Diagrama de Atividades – UC03: Participar de Atividade Online
+' Plataforma Digital para Adultos 65+
+' INF01127 - Engenharia de Software - UFRGS
+' ============================================================
+
+skinparam defaultFontSize 22
+skinparam defaultFontName Arial
+skinparam dpi 180
+
+skinparam activity {
+    BackgroundColor #EAF4FB
+    BorderColor #2980B9
+    FontSize 21
+}
+
+skinparam swimlane {
+    BorderColor #2C3E50
+    TitleFontSize 22
+    TitleFontStyle bold
+}
+
+skinparam ArrowColor #2C3E50
+skinparam ArrowFontSize 19
+skinparam PartitionBackgroundColor #F8F9FA
+skinparam PartitionBorderColor #2C3E50
+
+title UC03 – Participar de Atividade Online
+
+|Sênior|
+start
+:Acessa a plataforma web\n(login realizado – UC01);
+:Navega para\nCalendário de Atividades;
+
+|Sistema|
+:Carrega lista de atividades\nagendadas para o usuário;
+
+if (Existem atividades disponíveis?) then (sim)
+
+    |Sênior|
+    :Seleciona atividade desejada;
+
+    |Sistema|
+    :Exibe detalhes:\ntítulo, horário, tipo, descrição;
+
+    if (Atividade em andamento\nou em breve?) then (sim)
+
+        |Sênior|
+        :Clica em "Entrar na atividade";
+
+        |Sistema|
+        if (Conexão com internet disponível?) then (sim)
+            :Redireciona para ambiente\nda atividade\n(sala virtual / vídeo / quiz);
+
+            |Sênior|
+            :Participa da atividade;
+
+            if (Permanece até o fim?) then (sim)
+                |Sistema|
+                :Registra presença completa\nno histórico;
+            else (abandona antes do fim)
+                |Sistema|
+                :Registra presença parcial\nno histórico;
+            endif
+
+            |Sistema|
+            :Exibe tela de conclusão;
+
+            |Sênior|
+            :Retorna à página principal;
+
+        else (sem conexão)
+            |Sistema|
+            :Exibe mensagem:\n"Verifique sua conexão";
+
+            |Sênior|
+            :Tenta reconectar ou\ncancela participação;
+        endif
+
+    else (não disponível)
+        |Sistema|
+        if (Atividade ainda não iniciada?) then (sim)
+            :Exibe contagem regressiva\ne lembrete da atividade;
+
+            |Sênior|
+            :Aguarda início ou\nretorna ao calendário;
+        else (encerrada)
+            |Sistema|
+            :Exibe informação histórica\nsem botão de participação;
+
+            |Sênior|
+            :Visualiza resumo e\nretorna ao calendário;
+        endif
+    endif
+
+else (nenhuma atividade)
+    |Sistema|
+    :Exibe: "Nenhuma atividade\nprogramada no momento";
+
+    |Sênior|
+    :Retorna à página principal;
+endif
+
+stop
+
+@enduml

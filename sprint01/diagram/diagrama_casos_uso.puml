@@ -1,0 +1,105 @@
+@startuml diagrama_casos_uso
+
+' ============================================================
+' Diagrama de Casos de Uso
+' Plataforma Digital para Adultos 65+
+' INF01127 - Engenharia de Software - UFRGS
+' ============================================================
+
+skinparam defaultFontSize 20
+skinparam defaultFontName Arial
+skinparam dpi 150
+
+skinparam usecase {
+    BackgroundColor #EAF4FB
+    BorderColor #2980B9
+    FontSize 18
+}
+
+skinparam actor {
+    BorderColor #1A5276
+    FontColor #1A5276
+    FontSize 20
+}
+
+skinparam rectangle {
+    BorderColor #2C3E50
+    BorderThickness 2
+    FontStyle bold
+    FontSize 20
+}
+
+skinparam ArrowColor #2C3E50
+skinparam ArrowFontSize 16
+
+' ─── Atores ───────────────────────────────────────────────
+actor "Sênior" as senior
+actor "Tutor" as tutor
+actor "Sistema de\nNotificações" as notif <<system>>
+
+' ─── Limite do sistema ────────────────────────────────────
+rectangle "Plataforma Digital para Adultos 65+" {
+
+    ' Casos de uso compartilhados
+    usecase "UC01\nRealizar Login" as UC01
+
+    ' Casos de uso do Sênior
+    usecase "UC02\nVisualizar Calendário\nde Atividades" as UC02
+    usecase "UC03\nParticipar de\nAtividade Online" as UC03
+    usecase "UC04\nEnviar Mensagem" as UC04
+    usecase "UC05\nReceber Lembrete" as UC05
+    usecase "UC06\nAcessar Tutoriais\nde Ajuda" as UC06
+    usecase "UC11\nAcessar Jogos" as UC11
+    usecase "UC12\nAssistir Aula\nGravada" as UC12
+
+    ' Casos de uso do Tutor
+    usecase "UC07\nGerenciar\nParticipantes" as UC07
+    usecase "UC08\nCriar/Agendar\nAtividade" as UC08
+    usecase "UC09\nCadastrar Membro" as UC09
+    usecase "UC10\nComunicar\nAtualização" as UC10
+}
+
+' ─── Associações: Sênior ──────────────────────────────────
+senior --> UC01
+senior --> UC02
+senior --> UC03
+senior --> UC04
+senior --> UC05
+senior --> UC06
+senior --> UC11
+senior --> UC12
+
+' ─── Associações: Tutor ───────────────────────────────────
+tutor --> UC01
+tutor --> UC07
+tutor --> UC08
+tutor --> UC09
+tutor --> UC10
+
+' ─── Associações: Sistema de Notificações ─────────────────
+notif --> UC05
+
+' ─── Relacionamentos entre casos de uso ───────────────────
+
+' UC03 inclui UC02 (para participar, precisa ver o calendário)
+UC03 .> UC02 : <<include>>
+
+' UC07 inclui UC08 (gerenciar participantes pressupõe atividade criada)
+UC07 .> UC08 : <<include>>
+
+' UC10 estende UC08 (comunicar atualização é opcional após criar/editar atividade)
+UC10 .> UC08 : <<extend>>
+
+' UC05 estende UC08: enviar lembrete é opcional ao criar atividade
+UC05 .> UC08 : <<extend>>
+
+' Todos os UCs do sênior requerem autenticação via UC01
+UC02 .> UC01 : <<include>>
+UC03 .> UC01 : <<include>>
+UC04 .> UC01 : <<include>>
+UC05 .> UC01 : <<include>>
+UC06 .> UC01 : <<include>>
+UC11 .> UC01 : <<include>>
+UC12 .> UC01 : <<include>>
+
+@enduml

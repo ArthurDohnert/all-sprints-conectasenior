@@ -1,0 +1,110 @@
+@startuml diagrama_sequencia_enviar_mensagem
+
+' ============================================================
+' Diagrama de Sequência – UC04: Enviar Mensagem
+' Plataforma Digital para Adultos 65+
+' INF01127 - Engenharia de Software - UFRGS
+' ============================================================
+
+skinparam defaultFontSize 24
+skinparam defaultFontName Arial
+skinparam dpi 130
+skinparam sequenceMessageAlign center
+
+skinparam participant {
+    BackgroundColor #EAF4FB
+    BorderColor #2980B9
+    FontSize 23
+}
+
+skinparam actor {
+    BorderColor #1A5276
+    FontColor #1A5276
+    FontSize 24
+}
+
+skinparam ArrowColor #2C3E50
+skinparam ArrowFontSize 21
+skinparam SequenceLifeLineBorderColor #2980B9
+skinparam SequenceBoxBackgroundColor #F4F6F7
+skinparam SequenceBoxBorderColor #AAB7B8
+
+title UC04 – Enviar Mensagem
+
+actor "Sênior\n(Remetente)" as senior
+participant "Interface\n(Streamlit)" as app
+participant "ServicoMensagem" as service
+participant "RepositorioMensagem" as repo
+participant "ServicoNotificacao" as notifService
+actor "Destinatário\n(online/offline)" as dest
+database "PostgreSQL" as db
+
+== Fluxo Principal ==
+
+senior -> app : acessa página de mensagens
+app -> service : listar_contatos(usuario_id)
+activate service
+service --> app : lista de contatos da comunidade
+deactivate service
+app --> senior : exibe contatos
+
+senior -> app : seleciona contato desejado
+app -> service : buscar_conversa(usuario_id, contato_id)
+activate service
+service --> app : histórico de conversa
+deactivate service
+app --> senior : exibe conversa
+
+senior -> app : digita e envia mensagem (texto)
+app -> service : enviar_mensagem(remetente_id, destinatario_id, conteudo, TEXTO)
+activate service
+
+service -> repo : salvar(mensagem)
+activate repo
+repo -> db : INSERT INTO mensagens ...
+activate db
+db --> repo : Mensagem (id gerado)
+deactivate db
+repo --> service : Mensagem salva
+deactivate repo
+
+alt Destinatário está com a página aberta (polling ativo)
+    service -> db : UPDATE mensagens SET lida=true\nWHERE usuario=destinatario
+    note right of service
+        Streamlit detecta nova mensagem
+        via st.rerun() periódico
+    end note
+    app --> dest : mensagem aparece ao recarregar
+else Destinatário está offline
+    service -> notifService : notificar_por_email(destinatario, mensagem)
+    activate notifService
+    notifService -> db : INSERT INTO notificacoes\n(tipo=NOVA_MENSAGEM, lida=false, ...)
+    activate db
+    db --> notifService : notificação armazenada
+    deactivate db
+    notifService --> service : ok
+    deactivate notifService
+    note right of service
+        Mensagem entregue quando o
+        destinatário acessar a plataforma
+    end note
+end
+
+service --> app : Mensagem enviada
+deactivate service
+app --> senior : mensagem exibida na conversa
+
+== Fluxo Alternativo: Mensagem de Voz ==
+
+senior -> app : grava e envia mensagem de voz
+app -> service : enviar_mensagem(remetente_id, destinatario_id, url_audio, AUDIO)
+activate service
+service -> repo : salvar(mensagem)
+repo -> db : INSERT INTO mensagens\n(tipo=AUDIO, url_audio=...)
+db --> repo : ok
+repo --> service : ok
+service --> app : Mensagem enviada
+deactivate service
+app --> senior : ícone de áudio exibido na conversa
+
+@enduml

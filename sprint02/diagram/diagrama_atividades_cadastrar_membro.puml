@@ -1,0 +1,82 @@
+@startuml diagrama_atividades_cadastrar_membro
+
+' ============================================================
+' Diagrama de Atividades – UC09: Cadastrar Membro
+' Plataforma Digital para Adultos 65+
+' INF01127 - Engenharia de Software - UFRGS
+' ============================================================
+
+skinparam defaultFontSize 24
+skinparam defaultFontName Arial
+skinparam dpi 200
+
+skinparam activity {
+    BackgroundColor #EAF4FB
+    BorderColor #2980B9
+    FontSize 23
+}
+
+skinparam swimlane {
+    BorderColor #2C3E50
+    TitleFontSize 24
+    TitleFontStyle bold
+}
+
+skinparam ArrowColor #2C3E50
+skinparam ArrowFontSize 21
+skinparam PartitionBackgroundColor #F8F9FA
+skinparam PartitionBorderColor #2C3E50
+
+title UC09 – Cadastrar Membro
+
+|Tutor|
+start
+:Acessa página de\ngestão de membros;
+
+|Sistema|
+:Exibe lista atual de membros\ne botão "Novo Cadastro";
+
+|Tutor|
+:Preenche nome, e-mail\nou telefone do novo membro;
+:Confirma cadastro;
+
+|Sistema|
+:Valida formato dos dados\n(e-mail, telefone);
+
+if (Dados no formato correto?) then (não)
+    :Destaca campos inválidos\ne solicita correção;
+
+    |Tutor|
+    :Corrige os dados e\nreenvia o formulário;
+    detach
+
+else (sim)
+    :Verifica duplicidade:\ne-mail ou telefone já cadastrado?;
+
+    if (Membro já existe no sistema?) then (sim)
+        :Alerta o tutor:\n"Usuário já cadastrado";
+
+        |Tutor|
+        :Decide cancelar\nou usar cadastro existente;
+        stop
+
+    else (não)
+        :Cria conta do membro\nno banco de dados;
+        :Gera senha temporária;
+        :Envia credenciais de acesso\npor e-mail;
+
+        if (Envio bem-sucedido?) then (sim)
+            :Confirma cadastro ao tutor\ncom resumo dos dados;
+        else (falha no envio)
+            :Armazena cadastro como\npendente de notificação;
+            :Notifica tutor:\n"Erro no envio –\nreenvie manualmente";
+        endif
+
+        |Tutor|
+        :Visualiza novo membro\nadicionado à lista da comunidade;
+    endif
+endif
+
+stop
+
+@enduml

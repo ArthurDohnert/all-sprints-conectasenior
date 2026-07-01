@@ -1,0 +1,78 @@
+@startuml diagrama_sequencia_login
+
+' ============================================================
+' Diagrama de Sequência – UC01: Realizar Login
+' Plataforma Digital para Adultos 65+
+' INF01127 - Engenharia de Software - UFRGS
+' ============================================================
+
+skinparam defaultFontSize 24
+skinparam defaultFontName Arial
+skinparam dpi 200
+skinparam sequenceMessageAlign center
+
+skinparam participant {
+    BackgroundColor #EAF4FB
+    BorderColor #2980B9
+    FontSize 23
+}
+
+skinparam actor {
+    BorderColor #1A5276
+    FontColor #1A5276
+    FontSize 24
+}
+
+skinparam ArrowColor #2C3E50
+skinparam ArrowFontSize 21
+skinparam SequenceLifeLineBorderColor #2980B9
+skinparam SequenceBoxBackgroundColor #F4F6F7
+skinparam SequenceBoxBorderColor #AAB7B8
+
+title UC01 – Realizar Login
+
+actor "Sênior / Tutor" as usuario
+participant "Interface\n(Streamlit)" as app
+participant "ServicoAutenticacao" as service
+participant "RepositorioUsuario" as repo
+database "PostgreSQL" as db
+
+== Fluxo Principal ==
+
+usuario -> app : informa e-mail e senha
+app -> service : autenticar(email, senha)
+activate service
+
+service -> repo : buscar_por_email(email)
+activate repo
+repo -> db : SELECT * FROM usuarios\nWHERE email = ?
+activate db
+db --> repo : registro do usuário
+deactivate db
+repo --> service : Usuario
+deactivate repo
+
+alt Credenciais válidas
+    service -> service : validar_senha(senha, senha_hash)
+    service -> service : criar_sessao(usuario)
+    service --> app : {usuario, perfil}
+    deactivate service
+    app -> app : st.session_state["usuario"] = perfil
+    app --> usuario : redireciona para página inicial
+
+else Credenciais inválidas
+    service --> app : AutenticacaoException("Credenciais inválidas")
+    deactivate service
+    app --> usuario : exibe mensagem de erro clara
+
+    opt Usuário solicita recuperação de senha
+        usuario -> app : clica em "Esqueci minha senha"
+        app -> service : recuperar_senha(email)
+        activate service
+        service --> app : link de recuperação enviado
+        deactivate service
+        app --> usuario : "Verifique seu e-mail"
+    end
+end
+
+@enduml
